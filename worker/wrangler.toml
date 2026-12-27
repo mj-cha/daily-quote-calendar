@@ -1,0 +1,16 @@
+name = "daily-quote-api"
+main = "src/index.js"
+compatibility_date = "2026-12-27"
+workers_dev = true
+
+# 매일 아침 06:00 KST (= 전날 21:00 UTC) 아침 알림
+[triggers]
+crons = ["0 21 * * *"]
+
+# D1 바인딩은 아래 명령이 wrangler.toml에 자동으로 추가합니다.
+#   wrangler d1 create daily-quote-db --update-config --binding DB --location apac
+# 자동 추가가 안 되면 아래 주석을 풀고 database_id를 출력값으로 채우세요.
+# [[d1_databases]]
+# binding = "DB"
+# database_name = "daily-quote-db"
+# database_id = "PASTE_YOUR_D1_DATABASE_ID"

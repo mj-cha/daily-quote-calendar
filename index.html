@@ -1,0 +1,2170 @@
+<!DOCTYPE html>
+<html lang="ko" data-wide>
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>우리들의 다정한 명언일력</title>
+<meta name="description" content="함께 채우는 다정한 명언일력">
+<meta name="theme-color" content="#D98F8D">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="명언일력">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" type="image/png" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-192.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Hahmlet:wght@400;500;600;700&family=Jua&display=swap">
+<style>
+  :root {
+    --wall: #F8EFE8;
+    --wall-accent: #F2E3D7;
+    --shadow: rgba(122, 86, 72, 0.14);
+    --paper: #FFFCF7;
+    --paper-edge: #EFE2D6;
+    --stub-top: #E9AAA7;
+    --stub-bot: #D98F8D;
+    --stub-text: #FFFDFB;
+    --ink: #3B2F2B;
+    --ink-soft: #6C5B54;
+    --ink-mute: #9A877E;
+    --rose: #C86D6C;
+    --rose-soft: #FCECEC;
+    --sage: #5E8068;
+    --sage-soft: #EAF2EC;
+    --sky: #5A7FA3;
+    --sky-soft: #EBF2F8;
+    --butter-soft: #FDF5DF;
+    --butter-ink: #8E6E2E;
+    --rule: #EFE3D8;
+    --hole-bg: #6F4E4A;
+    --btn-bg: rgba(255, 252, 247, 0.92);
+    --btn-border: #E8D7C9;
+  }
+
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --wall: #181412;
+      --wall-accent: #221C19;
+      --shadow: rgba(0, 0, 0, 0.45);
+      --paper: #241F1C;
+      --paper-edge: #3B322D;
+      --stub-top: #7F4E4E;
+      --stub-bot: #653C3C;
+      --stub-text: #FFF5F2;
+      --ink: #F5ECE6;
+      --ink-soft: #CBBDB5;
+      --ink-mute: #97877F;
+      --rose: #E89694;
+      --rose-soft: #3D2828;
+      --sage: #94BFA0;
+      --sage-soft: #253429;
+      --sky: #8EB4D9;
+      --sky-soft: #232E39;
+      --butter-soft: #362E1F;
+      --butter-ink: #E5C880;
+      --rule: #3A312C;
+      --hole-bg: #120E0D;
+      --btn-bg: rgba(36, 31, 28, 0.95);
+      --btn-border: #433933;
+    }
+  }
+
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+
+  html, body {
+    margin: 0;
+    padding: 0;
+    min-height: 100%;
+    background: linear-gradient(180deg, var(--wall) 0%, var(--wall-accent) 100%);
+    color: var(--ink);
+    font-family: "Pretendard", -apple-system, BlinkMacSystemFont, sans-serif;
+    overflow-x: hidden;
+  }
+
+  .stage {
+    min-height: 100dvh;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    padding: max(14px, env(safe-area-inset-top)) 14px max(28px, env(safe-area-inset-bottom));
+    gap: 12px;
+  }
+
+  .topbar {
+    width: 100%;
+    max-width: 460px;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+  }
+
+  .brand {
+    font-family: "Jua", "Pretendard", sans-serif;
+    font-size: 18px;
+    color: var(--ink);
+    display: flex;
+    align-items: center;
+    gap: 7px;
+    letter-spacing: -0.01em;
+  }
+
+  .brand-dot {
+    width: 9px;
+    height: 9px;
+    border-radius: 50%;
+    background: var(--stub-top);
+    display: inline-block;
+  }
+
+  .top-actions {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: flex-end;
+    gap: 6px;
+  }
+
+  .pill-btn {
+    min-height: 44px;
+    padding: 0 13px;
+    border-radius: 999px;
+    border: 1px solid var(--btn-border);
+    background: var(--btn-bg);
+    color: var(--ink);
+    font-family: inherit;
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 4px;
+    transition: transform 0.12s ease;
+    white-space: nowrap;
+  }
+
+  .pill-btn:active { transform: scale(0.95); }
+
+  .pill-btn.add-btn {
+    background: var(--stub-bot);
+    border-color: var(--stub-bot);
+    color: #FFFDFB;
+  }
+
+  .pill-btn.push-on {
+    border-color: var(--stub-bot);
+    color: var(--stub-bot);
+  }
+
+  .pill-btn:disabled { opacity: 0.6; }
+
+  @media (max-width: 460px) {
+    .brand { flex: 1 1 100%; }
+    .top-actions { flex: 1 1 100%; }
+    .top-actions .pill-btn { flex: 1 1 0; padding: 0 8px; }
+  }
+
+  /* Filter strip */
+  .filter-strip {
+    width: 100%;
+    max-width: 460px;
+    min-width: 0;
+    display: flex;
+    gap: 6px;
+    overflow-x: auto;
+    padding: 2px 1px 4px;
+    scrollbar-width: none;
+  }
+  .filter-strip::-webkit-scrollbar { display: none; }
+
+  .chip {
+    flex: 0 0 auto;
+    min-height: 36px;
+    padding: 0 12px;
+    border-radius: 999px;
+    border: 1px solid var(--btn-border);
+    background: var(--btn-bg);
+    color: var(--ink-soft);
+    font-family: inherit;
+    font-size: 12.5px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.15s ease;
+  }
+
+  .chip.active {
+    background: var(--ink);
+    border-color: var(--ink);
+    color: var(--paper);
+  }
+
+  /* Calendar Block */
+  .calendar-wrap {
+    width: 100%;
+    max-width: 460px;
+    position: relative;
+    perspective: 1100px;
+  }
+
+  .stub {
+    height: 40px;
+    background: linear-gradient(180deg, var(--stub-top) 0%, var(--stub-bot) 100%);
+    border-radius: 16px 16px 0 0;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 0 34px;
+    box-shadow: 0 2px 8px var(--shadow);
+    position: relative;
+    z-index: 3;
+  }
+
+  .hole {
+    width: 12px;
+    height: 12px;
+    border-radius: 50%;
+    background: var(--hole-bg);
+    box-shadow: inset 0 1.5px 3px rgba(0, 0, 0, 0.35), 0 1px 0 rgba(255, 255, 255, 0.35);
+  }
+
+  .stub-label {
+    color: var(--stub-text);
+    font-family: "Jua", "Pretendard", sans-serif;
+    font-size: 13.5px;
+    letter-spacing: 0.04em;
+    opacity: 0.96;
+  }
+
+  .sheet-stack {
+    position: relative;
+  }
+
+  .sheet-stack::before,
+  .sheet-stack::after {
+    content: "";
+    position: absolute;
+    left: 6px;
+    right: 6px;
+    bottom: -5px;
+    height: 18px;
+    background: var(--paper);
+    border: 1px solid var(--paper-edge);
+    border-top: none;
+    border-radius: 0 0 16px 16px;
+    z-index: 0;
+  }
+
+  .sheet-stack::after {
+    left: 12px;
+    right: 12px;
+    bottom: -10px;
+    box-shadow: 0 12px 24px var(--shadow);
+  }
+
+  .sheet {
+    position: relative;
+    z-index: 2;
+    background: var(--paper);
+    border: 1px solid var(--paper-edge);
+    border-top: none;
+    border-radius: 0 0 16px 16px;
+    overflow: hidden;
+    box-shadow: 0 6px 18px var(--shadow);
+    cursor: pointer;
+    transform-origin: top center;
+    transition: transform 0.26s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.2s ease;
+    user-select: none;
+  }
+
+  .sheet::before {
+    content: "";
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    height: 1.5px;
+    background-image: repeating-linear-gradient(90deg, var(--rule) 0 6px, transparent 6px 12px);
+    z-index: 4;
+  }
+
+  .sheet.flipping-out {
+    transform: rotateX(16deg) translateY(8px) scale(0.985);
+    opacity: 0.25;
+  }
+
+  .art-box {
+    width: 100%;
+    height: auto;
+    max-height: 290px;
+    position: relative;
+    overflow: hidden;
+    background: var(--paper);
+    margin: 4px 0 0;
+  }
+
+  .art-img {
+    width: 100%;
+    height: auto;
+    max-height: 290px;
+    object-fit: contain;
+    display: block;
+    background: var(--paper);
+  }
+
+  .art-fade {
+    position: absolute;
+    inset: auto 0 0 0;
+    height: 36px;
+    background: linear-gradient(
+      180deg,
+      rgba(255, 252, 247, 0) 0%,
+      var(--paper) 100%
+    );
+    pointer-events: none;
+  }
+
+  @media (prefers-color-scheme: dark) {
+    .art-fade {
+      background: linear-gradient(
+        180deg,
+        rgba(36, 31, 28, 0) 0%,
+        var(--paper) 100%
+      );
+    }
+  }
+
+  .sheet-body {
+    padding: 4px 22px 22px;
+    position: relative;
+    z-index: 3;
+  }
+
+  .sheet-body.has-art .quote-block {
+    margin-top: 0;
+    padding-top: 8px;
+  }
+
+  .date-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 14px 20px 10px;
+    gap: 10px;
+    background: var(--paper);
+  }
+
+  .date-right {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    flex-shrink: 0;
+  }
+
+  .tag-pill-top {
+    padding: 4px 10px;
+    border-radius: 999px;
+    font-size: 11.5px;
+    font-weight: 700;
+    background: var(--wall);
+    color: var(--ink-soft);
+    border: 1px solid var(--rule);
+    white-space: nowrap;
+  }
+  .tag-pill-top.health {
+    background: var(--sage-soft);
+    color: var(--sage);
+    border-color: transparent;
+  }
+  .tag-pill-top.shared {
+    background: var(--butter-soft);
+    color: var(--butter-ink);
+    border-color: transparent;
+  }
+
+  .no-art-rule {
+    height: 1px;
+    margin: 0 20px;
+    border-bottom: 1.5px dashed var(--rule);
+  }
+
+  .date-left {
+    display: flex;
+    align-items: baseline;
+    gap: 9px;
+  }
+
+  .day-num {
+    font-family: "Jua", "Pretendard", sans-serif;
+    font-size: 44px;
+    line-height: 0.95;
+    color: var(--ink);
+  }
+
+  .day-num.sun { color: var(--rose); }
+  .day-num.sat { color: var(--sky); }
+
+  .date-meta {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+  }
+
+  .month-year {
+    font-size: 13px;
+    font-weight: 700;
+    color: var(--ink);
+  }
+
+  .weekday {
+    font-size: 12px;
+    font-weight: 600;
+    color: var(--ink-soft);
+  }
+  .weekday.sun { color: var(--rose); }
+  .weekday.sat { color: var(--sky); }
+
+  .like-btn {
+    min-height: 38px;
+    padding: 0 11px;
+    border-radius: 999px;
+    border: 1px solid var(--rule);
+    background: var(--rose-soft);
+    color: var(--rose);
+    font-family: inherit;
+    font-size: 13px;
+    font-weight: 700;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+  }
+
+  .like-btn:active { transform: scale(0.94); }
+
+  .quote-block {
+    padding: 20px 0 16px;
+    min-height: 124px;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    gap: 12px;
+  }
+
+  .quote-ko {
+    font-family: "Hahmlet", "Pretendard", serif;
+    font-size: clamp(22px, 5.8vw, 27px);
+    font-weight: 700;
+    line-height: 1.44;
+    letter-spacing: -0.02em;
+    word-break: keep-all;
+    color: var(--ink);
+    margin: 0;
+  }
+
+  .quote-sub {
+    font-size: 14px;
+    line-height: 1.55;
+    color: var(--ink-soft);
+    margin: 0;
+    padding-left: 11px;
+    border-left: 2.5px solid var(--stub-top);
+    word-break: keep-all;
+  }
+
+  .summary-lines {
+    list-style: none;
+    margin: 0;
+    padding: 10px 12px;
+    border-radius: 12px;
+    background: var(--sage-soft);
+    display: flex;
+    flex-direction: column;
+    gap: 7px;
+  }
+
+  .summary-lines li {
+    font-size: 13.5px;
+    line-height: 1.5;
+    color: var(--ink);
+    padding-left: 16px;
+    position: relative;
+    word-break: keep-all;
+  }
+
+  .summary-lines li::before {
+    content: "·";
+    position: absolute;
+    left: 4px;
+    font-weight: 900;
+    color: var(--sage);
+  }
+
+  .story-block {
+    border-top: 1px solid var(--rule);
+    padding-top: 12px;
+    display: flex;
+    flex-direction: column;
+    gap: 9px;
+  }
+
+  .story-text {
+    font-size: 13.5px;
+    line-height: 1.6;
+    color: var(--ink-soft);
+    margin: 0;
+    word-break: keep-all;
+  }
+
+  .meta-foot {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    font-size: 12px;
+    color: var(--ink-mute);
+  }
+
+  .tag-owner {
+    display: inline-flex;
+    align-items: center;
+    padding: 3px 9px;
+    border-radius: 999px;
+    font-size: 12px;
+    font-weight: 700;
+    background: var(--butter-soft);
+    color: var(--butter-ink);
+  }
+
+  .foot-links {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+
+  .source-link {
+    color: var(--ink-soft);
+    text-decoration: underline;
+    text-underline-offset: 2px;
+    font-weight: 600;
+  }
+
+  .del-btn {
+    background: none;
+    border: none;
+    padding: 4px 6px;
+    color: var(--rose);
+    font-family: inherit;
+    font-size: 12px;
+    font-weight: 600;
+    cursor: pointer;
+    text-decoration: underline;
+  }
+
+  .sheet-hint {
+    text-align: center;
+    font-size: 11.5px;
+    color: var(--ink-mute);
+    margin-top: 12px;
+  }
+
+  /* Controls */
+  .controls {
+    width: 100%;
+    max-width: 460px;
+    display: grid;
+    grid-template-columns: 1fr auto 1fr;
+    gap: 8px;
+    margin-top: 6px;
+  }
+
+  .ctrl-btn {
+    min-height: 46px;
+    padding: 0 14px;
+    border-radius: 12px;
+    border: 1px solid var(--btn-border);
+    background: var(--btn-bg);
+    color: var(--ink);
+    font-family: inherit;
+    font-size: 14px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: transform 0.12s ease;
+  }
+
+  .ctrl-btn:active { transform: scale(0.96); }
+
+  .ctrl-btn.primary {
+    background: var(--stub-bot);
+    border-color: var(--stub-bot);
+    color: #FFFDFB;
+  }
+
+  .sub-meta {
+    width: 100%;
+    max-width: 460px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    font-size: 12px;
+    color: var(--ink-mute);
+    padding: 0 2px;
+  }
+
+  .inline-link {
+    background: none;
+    border: none;
+    padding: 6px 2px;
+    min-height: 36px;
+    color: var(--ink-soft);
+    font-family: inherit;
+    font-size: 12px;
+    font-weight: 600;
+    text-decoration: underline;
+    text-underline-offset: 2px;
+    cursor: pointer;
+  }
+
+  /* Bottom Sheet Drawers */
+  .backdrop {
+    position: fixed;
+    inset: 0;
+    background: rgba(30, 22, 18, 0.42);
+    z-index: 40;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.2s ease;
+  }
+  .backdrop.open { opacity: 1; pointer-events: auto; }
+
+  .drawer {
+    position: fixed;
+    left: 50%;
+    bottom: 0;
+    transform: translate(-50%, 100%);
+    width: 100%;
+    max-width: 520px;
+    max-height: 88dvh;
+    background: var(--paper);
+    border-radius: 20px 20px 0 0;
+    z-index: 50;
+    display: flex;
+    flex-direction: column;
+    transition: transform 0.25s cubic-bezier(0.22, 1, 0.36, 1);
+    box-shadow: 0 -10px 30px rgba(0, 0, 0, 0.22);
+    padding-bottom: max(12px, env(safe-area-inset-bottom));
+  }
+  .drawer.open { transform: translate(-50%, 0); }
+
+  .drawer-head {
+    padding: 14px 18px 10px;
+    border-bottom: 1px solid var(--rule);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+  }
+
+  .drawer-title {
+    font-family: "Jua", "Pretendard", sans-serif;
+    font-size: 18px;
+    color: var(--ink);
+  }
+
+  .drawer-body {
+    overflow-y: auto;
+    padding: 14px 18px 20px;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+  }
+
+  /* Form controls */
+  .seg-row {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 6px;
+  }
+
+  .seg-btn {
+    min-height: 42px;
+    border-radius: 10px;
+    border: 1px solid var(--btn-border);
+    background: var(--wall);
+    color: var(--ink-soft);
+    font-family: inherit;
+    font-size: 13.5px;
+    font-weight: 700;
+    cursor: pointer;
+  }
+
+  .seg-btn.active {
+    background: var(--stub-bot);
+    border-color: var(--stub-bot);
+    color: #FFFDFB;
+  }
+
+  .field-label {
+    display: block;
+    font-size: 12.5px;
+    font-weight: 700;
+    color: var(--ink-soft);
+    margin-bottom: 5px;
+  }
+
+  .input, .textarea, .select {
+    width: 100%;
+    border: 1px solid var(--btn-border);
+    border-radius: 10px;
+    background: var(--paper);
+    color: var(--ink);
+    font-family: inherit;
+    font-size: 14px;
+    padding: 11px 12px;
+    min-height: 44px;
+  }
+
+  .textarea {
+    min-height: 82px;
+    resize: vertical;
+    line-height: 1.5;
+  }
+
+  .art-picker {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 6px;
+  }
+
+  .art-opt {
+    border: 2px solid transparent;
+    border-radius: 10px;
+    overflow: hidden;
+    padding: 0;
+    height: 58px;
+    cursor: pointer;
+    background: var(--wall);
+    color: var(--ink-soft);
+    font-family: inherit;
+    font-size: 11.5px;
+    font-weight: 700;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .art-opt img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+  }
+
+  .art-opt.selected { border-color: var(--rose); color: var(--rose); }
+
+  .upload-row {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin-top: 8px;
+  }
+
+  .upload-label {
+    min-height: 40px;
+    padding: 0 13px;
+    border-radius: 10px;
+    border: 1px dashed var(--btn-border);
+    background: var(--wall);
+    color: var(--ink-soft);
+    font-size: 12.5px;
+    font-weight: 600;
+    display: inline-flex;
+    align-items: center;
+    cursor: pointer;
+  }
+
+  .upload-preview {
+    width: 64px;
+    height: 36px;
+    border-radius: 8px;
+    object-fit: cover;
+    border: 2px solid var(--rose);
+    display: none;
+  }
+
+  /* Crop Modal */
+  .crop-overlay {
+    position: fixed;
+    inset: 0;
+    background: rgba(20, 15, 13, 0.82);
+    z-index: 90;
+    display: none;
+    align-items: center;
+    justify-content: center;
+    padding: 18px;
+  }
+  .crop-overlay.open { display: flex; }
+
+  .crop-card {
+    width: 100%;
+    max-width: 440px;
+    background: var(--paper);
+    border-radius: 18px;
+    padding: 16px;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    box-shadow: 0 18px 40px rgba(0, 0, 0, 0.45);
+  }
+
+  .crop-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+
+  .crop-title {
+    font-family: "Jua", "Pretendard", sans-serif;
+    font-size: 17px;
+    color: var(--ink);
+  }
+
+  .crop-stage {
+    width: 100%;
+    max-height: 54dvh;
+    border-radius: 12px;
+    overflow: hidden;
+    position: relative;
+    background: #1B1715;
+    touch-action: none;
+    cursor: ns-resize;
+    border: 1px solid var(--btn-border);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .crop-canvas {
+    width: 100%;
+    height: auto;
+    max-height: 54dvh;
+    display: block;
+    object-fit: contain;
+  }
+
+  .crop-zoom-row {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    font-size: 12.5px;
+    color: var(--ink-soft);
+    font-weight: 600;
+  }
+
+  .crop-zoom-row input[type="range"] {
+    flex: 1;
+    accent-color: var(--stub-bot);
+    height: 28px;
+  }
+
+  .crop-actions {
+    display: grid;
+    grid-template-columns: 1fr 1.4fr;
+    gap: 8px;
+  }
+
+  .member-row {
+    display: grid;
+    grid-template-columns: 1fr 84px auto;
+    gap: 6px;
+    align-items: center;
+  }
+
+  .list-item {
+    width: 100%;
+    text-align: left;
+    background: var(--wall);
+    border: 1px solid var(--rule);
+    border-radius: 12px;
+    padding: 11px 13px;
+    color: var(--ink);
+    font-family: inherit;
+    cursor: pointer;
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+  }
+
+  .li-top {
+    display: flex;
+    justify-content: space-between;
+    font-size: 11.5px;
+    color: var(--ink-mute);
+  }
+
+  .li-ko {
+    font-family: "Hahmlet", "Pretendard", serif;
+    font-size: 14.5px;
+    font-weight: 600;
+    line-height: 1.4;
+  }
+
+  .toast {
+    position: fixed;
+    left: 50%;
+    bottom: max(26px, env(safe-area-inset-bottom));
+    transform: translate(-50%, 20px);
+    background: var(--ink);
+    color: var(--paper);
+    padding: 10px 16px;
+    border-radius: 16px;
+    max-width: calc(100vw - 32px);
+    width: max-content;
+    text-align: center;
+    line-height: 1.45;
+    font-size: 13px;
+    font-weight: 600;
+    opacity: 0;
+    pointer-events: none;
+    transition: all 0.2s ease;
+    z-index: 80;
+  }
+
+  .toast.show { opacity: 1; transform: translate(-50%, 0); }
+
+  .share-note {
+    font-size: 12.5px;
+    line-height: 1.55;
+    color: var(--ink-soft);
+    background: var(--wall);
+    border-radius: 12px;
+    padding: 10px 12px;
+  }
+
+  .empty-state {
+    padding: 36px 18px;
+    text-align: center;
+    color: var(--ink-soft);
+    font-size: 14px;
+    line-height: 1.6;
+  }
+
+  @media (min-width: 720px) {
+    .stage { justify-content: center; padding: 28px 24px; }
+    .topbar, .filter-strip, .calendar-wrap, .controls, .sub-meta { max-width: 500px; }
+    .art-box { height: 224px; }
+  }
+</style>
+</head>
+<body>
+<main class="stage">
+  <div class="topbar">
+    <div class="brand">
+      <span class="brand-dot"></span>
+      <span>우리들의 다정한 명언일력</span>
+    </div>
+    <div class="top-actions">
+      <button class="pill-btn" id="membersBtn" type="button">멤버</button>
+      <button class="pill-btn" id="listBtn" type="button">목록</button>
+      <button class="pill-btn" id="pushBtn" type="button" title="매일 아침 6시 알림">🔔 알림</button>
+      <button class="pill-btn add-btn" id="addBtn" type="button">+ 올리기</button>
+    </div>
+  </div>
+
+  <div class="filter-strip" id="filterStrip" aria-label="태그 필터"></div>
+
+  <div class="calendar-wrap">
+    <div class="stub">
+      <span class="hole"></span>
+      <span class="stub-label" id="stubLabel">오늘의 마음을 여는 한 장</span>
+      <span class="hole"></span>
+    </div>
+    <div class="sheet-stack">
+      <article class="sheet" id="sheet">
+        <div class="date-row">
+          <div class="date-left">
+            <div class="day-num" id="dayNum">27</div>
+            <div class="date-meta">
+              <div class="month-year" id="monthYear">2026년 12월</div>
+              <div class="weekday" id="weekday">일요일</div>
+            </div>
+          </div>
+          <div class="date-right">
+            <span class="tag-pill-top" id="cardBadge">명언</span>
+            <button class="like-btn" id="likeBtn" type="button">♡ <span id="likeCount">0</span></button>
+          </div>
+        </div>
+
+        <div class="art-box" id="artBox">
+          <img class="art-img" id="artImg" src="art-asong-morning.jpg" alt="서정적인 일러스트">
+          <div class="art-fade"></div>
+        </div>
+        <div class="no-art-rule" id="noArtRule" style="display:none;"></div>
+
+        <div class="sheet-body has-art" id="sheetBody">
+          <div class="quote-block">
+            <p class="quote-ko" id="quoteKo"></p>
+            <p class="quote-sub" id="quoteSub"></p>
+            <ul class="summary-lines" id="summaryLines" style="display:none;"></ul>
+          </div>
+
+          <div class="story-block">
+            <p class="story-text" id="storyText"></p>
+            <div class="meta-foot">
+              <span class="tag-owner" id="ownerTag">타카하시 공식</span>
+              <div class="foot-links">
+                <a class="source-link" id="sourceLink" target="_blank" rel="noopener">출처 보기</a>
+                <button class="del-btn" id="editBtn" type="button" style="display:none;color:var(--sky);">수정</button>
+                <button class="del-btn" id="delBtn" type="button" style="display:none;">삭제</button>
+              </div>
+            </div>
+          </div>
+
+          <div class="sheet-hint">카드를 누르면 다음 장으로 부드럽게 넘어가요</div>
+        </div>
+      </article>
+    </div>
+  </div>
+
+  <div class="controls">
+    <button class="ctrl-btn" id="prevBtn" type="button">← 이전</button>
+    <button class="ctrl-btn" id="todayBtn" type="button">오늘</button>
+    <button class="ctrl-btn primary" id="nextBtn" type="button">다음 장 →</button>
+  </div>
+
+  <div class="sub-meta">
+    <span id="counterText">1 / 30</span>
+    <button class="inline-link" id="exampleBtn" type="button">5/19 예시 보기</button>
+  </div>
+</main>
+
+<div class="backdrop" id="backdrop"></div>
+
+<!-- Add Drawer -->
+<section class="drawer" id="addDrawer" aria-label="새 글 올리기">
+  <div class="drawer-head">
+    <span class="drawer-title" id="addDrawerTitle">새 한 장 올리기</span>
+    <button class="pill-btn" data-close type="button">닫기</button>
+  </div>
+  <div class="drawer-body">
+    <div class="seg-row">
+      <button class="seg-btn active" id="kindQuoteBtn" type="button">명언 올리기</button>
+      <button class="seg-btn" id="kindHealthBtn" type="button">건강 유튜브 한 줄 정리</button>
+    </div>
+
+    <div>
+      <label class="field-label" for="authorSelect">추천한 사람</label>
+      <select class="select" id="authorSelect"></select>
+    </div>
+
+    <div>
+      <label class="field-label" id="titleLabel" for="titleInput">큰 문장 (한국어)</label>
+      <input class="input" id="titleInput" type="text" placeholder="예: 오늘도 나에게 친절하기로 해">
+    </div>
+
+    <div>
+      <label class="field-label" id="subLabel" for="subInput">원문 또는 발언자 (선택)</label>
+      <input class="input" id="subInput" type="text" placeholder="예: 좋아하는 책, 영화 대사 등">
+    </div>
+
+    <div id="linesWrap">
+      <label class="field-label" for="linesInput">한 줄씩 정리 (줄바꿈으로 구분)</label>
+      <textarea class="textarea" id="linesInput" placeholder="예: 아침에 물 한 잔부터 마시기&#10;식후 10분만 걸어도 혈당이 쭉 내려가요&#10;억지보다 꾸준한 루틴이 오래가요"></textarea>
+    </div>
+
+    <div>
+      <label class="field-label" for="storyInput">짧은 메모 / 사연 (선택)</label>
+      <textarea class="textarea" id="storyInput" placeholder="왜 좋았는지 한두 줄만 남겨 주세요" style="min-height:66px;"></textarea>
+    </div>
+
+    <div>
+      <label class="field-label" for="urlInput">유튜브 또는 출처 링크 (선택)</label>
+      <input class="input" id="urlInput" type="url" placeholder="https://youtube.com/...">
+    </div>
+
+    <div>
+      <span class="field-label">그림 선택 (없음 또는 내 사진 가능)</span>
+      <div class="art-picker" id="artPicker"></div>
+      <div class="upload-row">
+        <label class="upload-label" for="photoUploadInput">내 사진 올리기</label>
+        <input id="photoUploadInput" type="file" accept="image/*" style="display:none;">
+        <img class="upload-preview" id="uploadPreview" alt="업로드 미리보기">
+        <span id="uploadStatus" style="font-size:12px;color:var(--ink-mute);"></span>
+      </div>
+    </div>
+
+    <button class="ctrl-btn primary" id="submitEntryBtn" type="button">일력에 함께 올리기</button>
+  </div>
+</section>
+
+<!-- Members Drawer -->
+<section class="drawer" id="membersDrawer" aria-label="함께 쓰는 사람들">
+  <div class="drawer-head">
+    <span class="drawer-title">함께 쓰는 사람들</span>
+    <button class="pill-btn" data-close type="button">닫기</button>
+  </div>
+  <div class="drawer-body">
+    <div class="share-note">
+      각자 원하는 이름과 태그로 자유롭게 바꿀 수 있어요. 이 주소를 그대로 보내면 친구도 같은 일력에 함께 올릴 수 있어요.
+    </div>
+    <div id="membersList" style="display:flex;flex-direction:column;gap:8px;"></div>
+  </div>
+</section>
+
+<!-- List Drawer -->
+<section class="drawer" id="listDrawer" aria-label="전체 목록">
+  <div class="drawer-head">
+    <span class="drawer-title">일력 목록</span>
+    <button class="pill-btn" data-close type="button">닫기</button>
+  </div>
+  <div class="drawer-body" id="listBody"></div>
+</section>
+
+<!-- Crop Modal -->
+<div class="crop-overlay" id="cropOverlay" aria-label="사진 자르기">
+  <div class="crop-card">
+    <div class="crop-head">
+      <span class="crop-title">위·아래 자르기 (가로폭 고정)</span>
+      <span style="font-size:11.5px;color:var(--ink-mute);">양쪽 안 잘림</span>
+    </div>
+    <div class="crop-stage" id="cropStage">
+      <canvas class="crop-canvas" id="cropCanvas"></canvas>
+    </div>
+    <div class="crop-zoom-row">
+      <span>위쪽</span>
+      <input type="range" id="cropTop" min="0" max="80" step="1" value="0">
+      <span id="cropTopLabel">0%</span>
+    </div>
+    <div class="crop-zoom-row">
+      <span>아래</span>
+      <input type="range" id="cropBottom" min="0" max="80" step="1" value="0">
+      <span id="cropBottomLabel">0%</span>
+    </div>
+    <div style="font-size:11.5px;color:var(--ink-mute);text-align:center;">
+      남기는 영역 비율 그대로 올라가고, 가로폭이 꽉 차서 양쪽 글자가 안 잘려요.
+    </div>
+    <div class="crop-actions">
+      <button class="ctrl-btn" id="cropCancelBtn" type="button">취소</button>
+      <button class="ctrl-btn primary" id="cropApplyBtn" type="button">이대로 자르기</button>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+const ARTS = [
+  { file: "", label: "그림 없음" },
+  { file: "art-asong-morning.jpg", label: "아송이 아침" },
+  { file: "art-asong-walk.jpg", label: "아송이 산책" },
+  { file: "art-garden.jpg", label: "햇살 정원" },
+  { file: "art-twilight.jpg", label: "노을 하늘" },
+  { file: "art-ocean.jpg", label: "아침 바다" },
+  { file: "art-cafe.jpg", label: "햇살 카페" }
+];
+
+const DEFAULT_MEMBERS = [
+  { id: "mj", name: "차명진", tag: "MJ" },
+  { id: "jewook", name: "백제욱", tag: "제욱" },
+  { id: "soyeon", name: "이소연", tag: "소연" },
+  { id: "hyunwoo", name: "송현우", tag: "현우" },
+  { id: "boyoung", name: "유보영", tag: "보영" }
+];
+
+const TAKAHASHI_QUOTES = [
+  { id: "t30-grand", art: "art-asong-morning.jpg", ko: "기운 챙겼어?", ja: "げんきもったー？", speaker: "남동생", award: "제30회(2026) 수첩대상 · 대상", story: "아침에 잊은 물건이 없는지 챙길 때 동생이 건넨 말. 학교 가기 싫어 우울하던 아침이 이 한마디로 가벼워졌습니다.", sourceUrl: "https://www.takahashishoten.co.jp/techotaisyo/result/" },
+  { id: "t28-escape", art: "art-asong-walk.jpg", ko: "도망치렴. 도망치지 말라고 하는 건 인간뿐이야.", ja: "「逃げなさい。逃げるなと言われるのは人間だけなのよ」", speaker: "할머니", award: "제28회(2024) 수첩대상 · 특별상", story: "어릴 적 괴롭힘을 당해 공중전화 부스에서 울며 전화했을 때 할머니가 해 준 말. 동물은 위험하면 바로 도망치는데 인간만 도망치지 말라고 한다며 마음을 구해 주었습니다.", sourceUrl: "https://www.takahashishoten.co.jp/techotaisyo/archives/" },
+  { id: "t29-grand", art: "art-garden.jpg", ko: "오늘은 누구를 기쁘게 해 줄까?", ja: "きょうは誰を喜ばそうかな", speaker: "유치원 아이들", award: "제29회(2025) 수첩대상 · 대상", story: "“아침에 일어나면 제일 먼저 무슨 생각을 해?”라고 물었을 때, 동화 구연 봉사처의 원아들이 해 준 대답입니다.", sourceUrl: "https://www.takahashishoten.co.jp/techotaisyo/archives/" },
+  { id: "t30-ito", art: "art-twilight.jpg", ko: "쟤가 이득 본 건, 내 손해가 아니야.", ja: "あいつの得は、俺の損じゃない", speaker: "친구", award: "제30회(2026) 수첩대상 · 이토 세이코상", story: "야생조류 촬영을 갔다가 친구만 찍고 나는 놓쳤을 때 들은 말. 남의 성공을 질투하지 않고 함께 기뻐할 수 있게 됐습니다.", sourceUrl: "https://www.takahashishoten.co.jp/techotaisyo/result/" },
+  { id: "t30-higashi", art: "art-asong-morning.jpg", ko: "이렇게 예쁜 아침이, 매일 오고 있었던 거야?", ja: "こんなきれいな朝が、毎日来てるの？", speaker: "새해 해돋이를 보던 옆 소녀", award: "제30회(2026) 수첩대상 · 히가시 나오코상", story: "새해 첫날 바닷가에서 추위에 떨며 해 뜨는 걸 보던 중 옆의 어린아이가 툭 던진 말. 평범한 매일의 아침도 기적이라는 걸 깨달았습니다.", sourceUrl: "https://www.takahashishoten.co.jp/techotaisyo/result/" },
+  { id: "t30-hirano", art: "art-garden.jpg", ko: "오늘은 나랑 약속이 있어서…", ja: "今日は自分と約束してて…", speaker: "직장 동료", award: "제30회(2026) 수첩대상 · 히라노 사키코상", story: "회식에 부르자 다이어트 중이라며 미안한 듯 거절한 동료의 말. 남과의 약속만큼 나와의 약속도 소중히 여기는 태도가 멋졌습니다.", sourceUrl: "https://www.takahashishoten.co.jp/techotaisyo/result/" },
+  { id: "t30-mom", art: "art-twilight.jpg", ko: "많이 걱정했던 것도 다 행복이었어.", ja: "たくさん心配したことも幸せだったよ", speaker: "돌아가신 어머니", award: "제30회(2026) 수첩대상 · 입선", story: "돌아가시기 직전 “걱정 많이 끼쳐 죄송해요”라고 했더니 어머니가 돌려주신 대답. 사랑이란 걱정의 시간까지 껴안는 것이었습니다.", sourceUrl: "https://www.takahashishoten.co.jp/techotaisyo/result/" },
+  { id: "t30-life", art: "art-asong-walk.jpg", ko: "지금, 인생 하는 중이네~", ja: "人生してるわ～", speaker: "친구", award: "제30회(2026) 수첩대상 · 입선", story: "힘든 일이 있을 때마다 친구가 쓰던 말버릇. 마감에 쫓기거나 이별했을 때 속으로 되뇌면 ‘이것도 사람 사는 맛이지’ 하며 마음이 가벼워집니다.", sourceUrl: "https://www.takahashishoten.co.jp/techotaisyo/result/" },
+  { id: "t30-mistake", art: "art-garden.jpg", ko: "자, 신나게 틀려 보자!", ja: "さぁ、張り切って間違えていこう！", speaker: "고등학교 1학년 화학 선생님", award: "제30회(2026) 수첩대상 · 입선", story: "틀리면 혼내는 다른 선생님들과 달리, 틀린 자리에서 제대로 배우면 된다며 응원해 주신 선생님 덕분에 발표가 두렵지 않았습니다.", sourceUrl: "https://www.takahashishoten.co.jp/techotaisyo/result/" },
+  { id: "t29-cloud", art: "art-asong-walk.jpg", ko: "나는 지금 구름 샤워 중이야!", ja: "わたしはいま！くもをあびていまーす！", speaker: "딸", award: "제29회(2025) 수첩대상 · 이토 세이코상", story: "비 오고 추운 날 아이 픽업이 늦어져 초조하고 짜증 나던 하굣길, 비옷을 입고 온몸으로 비를 맞던 딸의 한마디에 절로 웃음이 났습니다.", sourceUrl: "https://www.takahashishoten.co.jp/techotaisyo/archives/" },
+  { id: "t29-oh", art: "art-twilight.jpg", ko: "‘오!’ 하는 사이에 지난 인생이었어.", ja: "「おっ」という間の、人生でした。", speaker: "할머니 (98세)", award: "제29회(2025) 수첩대상 · 히가시 나오코상", story: "보통은 ‘앗’ 하는 사이(あ)에 지나간다고 하지만, 98세까지 살았으니 오행의 맨 끝 ‘오(お)’까지 살았다며 농담처럼 남기신 할머니의 유언입니다.", sourceUrl: "https://www.takahashishoten.co.jp/techotaisyo/archives/" },
+  { id: "t29-short", art: "art-garden.jpg", ko: "인생은 말야, 조금씩 모자라서 재밌는 거야.", ja: "人生はね、ちょっとずつ足りないの だから楽しいのね", speaker: "길에서 만난 낯선 어르신", award: "제29회(2025) 수첩대상 · 히라노 사키코상", story: "우울하던 날 우연히 이야기를 나눈 할머니가 툭 건넨 말. 부족함을 결점이 아닌 여백으로 받아들이자 마음이 환해졌습니다.", sourceUrl: "https://www.takahashishoten.co.jp/techotaisyo/archives/" },
+  { id: "t29-nothing", art: "art-asong-morning.jpg", ko: "난 커서 아무것도 안 될 거야!", ja: "ぼく、大きくなったら何にもならないんだ！", speaker: "아들 (5세)", award: "제29회(2025) 수첩대상 · 우수상", story: "늘 소방관·굴착기 기사가 되고 싶다던 아이의 돌발 선언. 이유를 묻자 “그래야 엄마랑 계속 같이 있을 수 있잖아. 엄마가 제일 좋아!”라고 안겨 왔습니다.", sourceUrl: "https://www.takahashishoten.co.jp/techotaisyo/archives/" },
+  { id: "t29-pain", art: "art-twilight.jpg", ko: "모든 아픔은 다 성장통이야.", ja: "全ての痛みは成長痛", speaker: "회사 후배", award: "제29회(2025) 수첩대상 · 우수상", story: "이별하고 혼자 살게 된 후배에게 “이보다 힘든 일 없지?” 물었더니 웃으며 돌아온 대답. 아픔을 조금 다른 각도에서 보게 해 줍니다.", sourceUrl: "https://www.takahashishoten.co.jp/techotaisyo/archives/" },
+  { id: "t29-eyelid", art: "art-asong-morning.jpg", ko: "지금 내 눈꺼풀 위에 행복이 내려앉았어.", ja: "今ね、まぶたに幸せが乗っかっているの。", speaker: "아내", award: "제29회(2025) 수첩대상 · 우수상", story: "겨울 저녁 코타츠에 앉아 아이스크림을 먹다 눈을 감은 아내에게 “졸려?” 하고 물었을 때 돌아온 다정한 대답입니다.", sourceUrl: "https://www.takahashishoten.co.jp/techotaisyo/archives/" },
+  { id: "t28-grand", art: "art-garden.jpg", ko: "나이는 먹는 게 아니라, 감사히 받는 거야.", ja: "年はとる物じゃなく、頂く物なのよ。", speaker: "직장 선배 아주머니", award: "제28회(2024) 수첩대상 · 대상", story: "다들 “나이 들기 싫다~”고 수다 떨던 중, 친한 선배 아주머니가 웃으며 건넨 말. 나이를 시간의 소모가 아닌 선물로 느끼게 해 줍니다.", sourceUrl: "https://www.takahashishoten.co.jp/techotaisyo/archives/" },
+  { id: "t28-radio", art: "art-twilight.jpg", ko: "라디오 좀 밝혀 줘.", ja: "ラジオともして", speaker: "어머니", award: "제28회(2024) 수첩대상 · 특별상", story: "거동이 불편해 거의 누워 지내던 어머니가 아버지께 건넨 말. ‘틀다’가 아닌 ‘밝히다’라고 표현한 라디오는 어머니의 마음속 등불이었습니다.", sourceUrl: "https://www.takahashishoten.co.jp/techotaisyo/archives/" },
+  { id: "t28-shake", art: "art-asong-walk.jpg", ko: "다리가 떨리는 건, 맞서고 있다는 증거야.", ja: "足が震えるのは、立ち向かってる証拠や。", speaker: "고등학교 은사(야구부 감독)", award: "제28회(2024) 수첩대상 · 특별상", story: "첫 대회 위기에서 긴장으로 다리가 덜덜 떨릴 때 감독님이 전령을 통해 전해 준 한마디. 덕분에 긴장이 자신감으로 바뀌어 전력 투구를 했습니다.", sourceUrl: "https://www.takahashishoten.co.jp/techotaisyo/archives/" },
+  { id: "t28-someday", art: "art-asong-morning.jpg", ko: "‘언젠가’는 네가 직접 마중 나가야 해.", ja: "「いつか」は自分で迎えに行きなさい", speaker: "친구", award: "제28회(2024) 수첩대상 · 우수상", story: "현실에 안주하며 “언젠가 ○○하고 싶어”라고만 말하던 내게 친구가 툭 건넨 말. 그날 이후 움직이기 시작해 원하는 환경으로 옮겼습니다.", sourceUrl: "https://www.takahashishoten.co.jp/techotaisyo/archives/" },
+  { id: "t28-bye", art: "art-garden.jpg", ko: "정말 좋아하니까, 바이바이해도 괜찮아.", ja: "だいすきだから、バイバイしてもだいじょうぶ", speaker: "딸 (3세)", award: "제28회(2024) 수첩대상 · 우수상", story: "장난감을 기부하려 가장 아끼는 걸 골라 온 딸. 이유를 묻자 “실컷 놀아서 추억이 많으니까 없어져도 잊지 않아”라고 답했습니다.", sourceUrl: "https://www.takahashishoten.co.jp/techotaisyo/archives/" },
+  { id: "t28-yesterday", art: "art-asong-walk.jpg", ko: "어제까지의 내가 괜찮다고 말해 줬어.", ja: "昨日までの自分が大丈夫だって言ってた。", speaker: "딸 (초6)", award: "제28회(2024) 수첩대상 · 우수상", story: "3년간 준비한 입시 당일, 안절부절못하던 엄마와 달리 환한 얼굴로 시험장을 나선 딸의 말. 매일의 쌓임이 스스로를 믿게 해 줍니다.", sourceUrl: "https://www.takahashishoten.co.jp/techotaisyo/archives/" },
+  { id: "t27-grand", art: "art-twilight.jpg", ko: "네 안엔 여러 명의 네가 있어도 괜찮아.", ja: "あなたはたくさんいていいのよ", speaker: "어머니", award: "제27회(2023) 수첩대상 · 대상", story: "육아도 살림도 서툴러 울던 날, 어머니가 “게으른 너도, 약한 너도, 아이 같은 너도 다 인정해 주렴” 하고 토닥여 주셨습니다.", sourceUrl: "https://www.takahashishoten.co.jp/techotaisyo/archives/" },
+  { id: "t27-seat", art: "art-asong-morning.jpg", ko: "다시 태어나면 내가 양보할게.", ja: "生まれ変わったら私が譲るね", speaker: "버스에서 자리를 양보받은 어르신", award: "제27회(2023) 수첩대상 · 특별상", story: "퇴근길 버스에서 카트를 끈 어르신께 자리를 양보하자 들려온 유쾌하고 따뜻한 대답. 나중에 누군가 내게 자리를 양보해 주면 이분일지 모릅니다.", sourceUrl: "https://www.takahashishoten.co.jp/techotaisyo/archives/" },
+  { id: "t27-first", art: "art-garden.jpg", ko: "‘처음’을 즐겨 봐!", ja: "『初めて』を楽しんで！", speaker: "첫 아르바이트 면접관", award: "제27회(2023) 수첩대상 · 특별상", story: "17살 첫 알바 면접에서 잔뜩 긴장한 내게 면접관이 마지막에 건넨 말. 이후 이직도, 결혼도, 육아도 “처음이니까 괜찮아” 하며 즐겼습니다.", sourceUrl: "https://www.takahashishoten.co.jp/techotaisyo/archives/" },
+  { id: "t27-tomorrow", art: "art-asong-walk.jpg", ko: "내일 일정은 ‘기운 차리기’야.", ja: "明日の予定は元気。", speaker: "고등학교 때부터 친구", award: "제27회(2023) 수첩대상 · 우수상", story: "이별 후 한동안 기운이 없던 친구가 “이제 털어냈어!” 하며 웃었다. “내일 약속 있어?” 묻자 돌아온 든든하고 예쁜 대답입니다.", sourceUrl: "https://www.takahashishoten.co.jp/techotaisyo/archives/" },
+  { id: "t26-grand", art: "art-garden.jpg", ko: "행복해, 왜냐면 나니까!", ja: "幸せだよ、だって私だもん！！", speaker: "출가한 딸", award: "제26회(2022) 수첩대상 · 대상", story: "간호사 일과 결혼 생활로 힘들지 않을까 걱정해 “괜찮아?” 물었더니 딸이 환하게 웃으며 내놓은 대답에 왈칵 눈물이 났습니다.", sourceUrl: "https://www.takahashishoten.co.jp/techotaisyo/archives/" },
+  { id: "t26-breeze", art: "art-twilight.jpg", ko: "인생에 소중한 건 산들바람이야.", ja: "人生に大切なのはそよ風", speaker: "아버지", award: "제26회(2022) 수첩대상 · 특별상", story: "평생 집을 지어 온 목수 아버지가 남긴 말. 거센 폭풍이나 요란한 성공보다 마음을 부드럽게 건드리는 산들바람이 삶을 지탱합니다.", sourceUrl: "https://www.takahashishoten.co.jp/techotaisyo/archives/" },
+  { id: "t26-drum", art: "art-asong-morning.jpg", ko: "두근거리는 건 말야, 힘내자고 용기의 북이 울리는 거야.", ja: "ドキドキするのはね、がんばるぞーって 勇気のドラムがなってるんだよ", speaker: "어머니(응모자 본인)", award: "제26회(2022) 수첩대상 · 우수상", story: "발표회마다 심장이 쿵쾅거려 떨던 아이들에게 긴장조차 즐길 수 있게 건네던 주문 같은 말입니다.", sourceUrl: "https://www.takahashishoten.co.jp/techotaisyo/archives/" },
+  { id: "t24-tie", art: "art-asong-walk.jpg", ko: "인연은 끊는 게 아니라, 푸는 거야.", ja: "縁は切れるものじゃなくて、ほどくものだよ。", speaker: "지인", award: "수첩대상 역대 수상작 · 우수상", story: "인간관계가 엉키고 멀어질 때, 가위로 잘라내듯 끝내는 게 아니라 조심스레 매듭을 풀 듯 대하면 마음이 훨씬 부드러워집니다.", sourceUrl: "https://www.takahashishoten.co.jp/techotaisyo/archives/" },
+  { id: "t12-stop", art: "art-twilight.jpg", ko: "잠시 멈춰 서는 것도 하나의 ‘움직임’이야.", ja: "立ちどまることもひとつの「動き」である", speaker: "고등학생 (응모 당시 17세)", award: "수첩대상 역대 수상작", story: "계속 앞으로 달리지 않으면 뒤처질 것만 같을 때, 숨을 고르려 멈춰 서는 선택 역시 내 삶을 움직이는 당당한 행동입니다.", sourceUrl: "https://www.takahashishoten.co.jp/techotaisyo/archives/" }
+];
+
+const WEEKDAYS = ["일요일", "월요일", "화요일", "수요일", "목요일", "금요일", "토요일"];
+
+// 외부 웹(PWA) 설정 — Worker 주소는 ?api= 쿼리로 바꿔서 테스트할 수 있음
+const API_BASE = (new URLSearchParams(location.search).get("api") || "https://daily-quote-api.mj-awethings.workers.dev").replace(/\/+$/, "");
+const apiUrl = (path) => `${API_BASE}${path.startsWith("/") ? path : "/" + path}`;
+const PUSH_TIME_KST = "매일 아침 6시";
+
+function getUserKey() {
+  try {
+    let k = localStorage.getItem("dq_user_key");
+    if (!k) {
+      k = (crypto.randomUUID ? crypto.randomUUID() : "u-" + Date.now().toString(36) + Math.random().toString(36).slice(2));
+      localStorage.setItem("dq_user_key", k);
+    }
+    return k;
+  } catch (_) {
+    return "anon";
+  }
+}
+
+function apiHeaders(extra) {
+  return Object.assign({ "Content-Type": "application/json", "X-User": getUserKey() }, extra || {});
+}
+
+const initial = window.initialData || {};
+let state = {
+  members: Array.isArray(initial.members) && initial.members.length ? initial.members : DEFAULT_MEMBERS.slice(),
+  entries: Array.isArray(initial.entries) ? initial.entries : [],
+  likeCounts: initial.likeCounts && typeof initial.likeCounts === "object" ? initial.likeCounts : {}
+};
+
+let activeFilter = "all";
+let currentIndex = 0;
+let selectedKind = "quote";
+let selectedArt = "art-asong-morning.jpg";
+let editingEntryId = null;
+let backendAvailable = true;
+
+function getTodayKST() {
+  const now = new Date();
+  return new Date(now.getTime() + (now.getTimezoneOffset() + 540) * 60000);
+}
+
+function showToast(msg, ms = 2100) {
+  const el = document.getElementById("toast");
+  el.textContent = msg;
+  el.classList.add("show");
+  clearTimeout(window.__toastTimer);
+  window.__toastTimer = setTimeout(() => el.classList.remove("show"), ms);
+}
+
+function memberById(id) {
+  return state.members.find(m => m.id === id) || { id, name: id, tag: id };
+}
+
+function allCards() {
+  const shared = state.entries.map(e => ({
+    key: "u_" + e.id,
+    dbId: e.id,
+    kind: e.kind,
+    authorId: e.authorId,
+    titleKo: e.titleKo,
+    subText: e.subText,
+    lines: Array.isArray(e.lines) ? e.lines : [],
+    story: e.story,
+    sourceUrl: e.sourceUrl,
+    art: typeof e.art === "string" ? e.art : "art-asong-morning.jpg",
+    createdAt: e.createdAt
+  }));
+
+  const builtIn = TAKAHASHI_QUOTES.map(q => ({
+    key: q.id,
+    dbId: null,
+    kind: "takahashi",
+    authorId: "takahashi",
+    titleKo: q.ko,
+    subText: q.ja,
+    lines: [],
+    story: q.story,
+    sourceUrl: q.sourceUrl,
+    art: q.art,
+    award: q.award,
+    speaker: q.speaker
+  }));
+
+  return [...shared, ...builtIn];
+}
+
+function filteredCards() {
+  const cards = allCards();
+  if (activeFilter === "all") return cards;
+  if (activeFilter === "quote") return cards.filter(c => c.kind === "quote" || c.kind === "takahashi");
+  if (activeFilter === "health") return cards.filter(c => c.kind === "health");
+  return cards.filter(c => c.authorId === activeFilter);
+}
+
+function renderFilters() {
+  const strip = document.getElementById("filterStrip");
+  strip.textContent = "";
+  const items = [
+    { id: "all", label: "전체" },
+    { id: "quote", label: "명언" },
+    { id: "health", label: "건강" },
+    ...state.members.map(m => ({ id: m.id, label: m.tag }))
+  ];
+  for (const it of items) {
+    const b = document.createElement("button");
+    b.type = "button";
+    b.className = "chip" + (activeFilter === it.id ? " active" : "");
+    b.textContent = it.label;
+    b.addEventListener("click", () => {
+      activeFilter = it.id;
+      currentIndex = 0;
+      renderFilters();
+      renderSheet(true);
+    });
+    strip.appendChild(b);
+  }
+}
+
+function renderSheet(animate = false) {
+  const cards = filteredCards();
+  const sheet = document.getElementById("sheet");
+  const body = document.getElementById("sheetBody");
+
+  const apply = () => {
+    if (!cards.length) {
+      document.getElementById("artImg").src = "art-asong-morning.jpg";
+      document.getElementById("cardBadge").textContent = "빈 일력";
+      document.getElementById("cardBadge").className = "art-badge";
+      document.getElementById("quoteKo").textContent = "아직 이 태그에 올라온 글이 없어요.";
+      document.getElementById("quoteSub").textContent = "오른쪽 위 ‘+ 올리기’에서 첫 문장이나 건강 유튜브 한 줄 정리를 올려 보세요!";
+      document.getElementById("summaryLines").style.display = "none";
+      document.getElementById("storyText").textContent = "";
+      document.getElementById("ownerTag").textContent = "함께 채우는 중";
+      document.getElementById("sourceLink").style.display = "none";
+      document.getElementById("delBtn").style.display = "none";
+      document.getElementById("counterText").textContent = "0 / 0";
+      return;
+    }
+
+    if (currentIndex >= cards.length) currentIndex = 0;
+    const c = cards[currentIndex];
+    const today = getTodayKST();
+
+    const artBox = document.getElementById("artBox");
+    const artImg = document.getElementById("artImg");
+    const noArtRule = document.getElementById("noArtRule");
+    const hasArt = Boolean(c.art && c.art.trim());
+    if (hasArt) {
+      artImg.src = c.art;
+      artBox.style.display = "block";
+      noArtRule.style.display = "none";
+      body.classList.add("has-art");
+    } else {
+      artBox.style.display = "none";
+      noArtRule.style.display = "block";
+      body.classList.remove("has-art");
+    }
+
+    const badge = document.getElementById("cardBadge");
+    const ownerTag = document.getElementById("ownerTag");
+    const stubLabel = document.getElementById("stubLabel");
+
+    if (c.kind === "takahashi") {
+      badge.textContent = c.key === "t28-escape" ? "5/19 예시" : "명언";
+      badge.className = "tag-pill-top";
+      ownerTag.textContent = `${c.award} · 발언: ${c.speaker}`;
+      stubLabel.textContent = "오늘의 마음을 여는 한 장";
+    } else if (c.kind === "health") {
+      const m = memberById(c.authorId);
+      badge.textContent = `건강 · ${m.tag}`;
+      badge.className = "tag-pill-top health";
+      ownerTag.textContent = `${m.tag} 추천 · ${m.name}`;
+      stubLabel.textContent = "몸과 마음을 챙기는 한 줄";
+    } else {
+      const m = memberById(c.authorId);
+      badge.textContent = `${m.tag} 추천`;
+      badge.className = "tag-pill-top shared";
+      ownerTag.textContent = `${m.tag} 추천 · ${m.name}`;
+      stubLabel.textContent = "우리가 나눈 좋은 문장";
+    }
+
+    const dayNum = document.getElementById("dayNum");
+    const monthYear = document.getElementById("monthYear");
+    const weekday = document.getElementById("weekday");
+    dayNum.className = "day-num";
+    weekday.className = "weekday";
+
+    if (currentIndex === 0 && activeFilter === "all") {
+      dayNum.textContent = String(today.getDate());
+      monthYear.textContent = `${today.getFullYear()}년 ${today.getMonth() + 1}월`;
+      weekday.textContent = WEEKDAYS[today.getDay()];
+      if (today.getDay() === 0) { dayNum.classList.add("sun"); weekday.classList.add("sun"); }
+      if (today.getDay() === 6) { dayNum.classList.add("sat"); weekday.classList.add("sat"); }
+    } else if (c.key === "t28-escape") {
+      dayNum.textContent = "19";
+      monthYear.textContent = "5월";
+      weekday.textContent = "참고 예시";
+    } else if (c.createdAt) {
+      const parts = c.createdAt.split("-");
+      dayNum.textContent = parts[2] ? String(Number(parts[2])) : String(currentIndex + 1);
+      monthYear.textContent = parts.length >= 2 ? `${parts[0]}년 ${Number(parts[1])}월` : "함께 올린 글";
+      weekday.textContent = "공유된 카드";
+    } else {
+      dayNum.textContent = String(currentIndex + 1).padStart(2, "0");
+      monthYear.textContent = "일력 모음";
+      weekday.textContent = `${cards.length}장 중`;
+    }
+
+    document.getElementById("quoteKo").textContent = c.titleKo;
+
+    const subEl = document.getElementById("quoteSub");
+    if (c.subText) {
+      subEl.textContent = c.subText;
+      subEl.style.display = "block";
+    } else {
+      subEl.style.display = "none";
+    }
+
+    const linesEl = document.getElementById("summaryLines");
+    linesEl.textContent = "";
+    if (c.lines && c.lines.length) {
+      for (const ln of c.lines) {
+        const li = document.createElement("li");
+        li.textContent = ln;
+        linesEl.appendChild(li);
+      }
+      linesEl.style.display = "flex";
+    } else {
+      linesEl.style.display = "none";
+    }
+
+    const storyEl = document.getElementById("storyText");
+    if (c.story) {
+      storyEl.textContent = c.story;
+      storyEl.style.display = "block";
+    } else {
+      storyEl.style.display = "none";
+    }
+
+    const src = document.getElementById("sourceLink");
+    if (c.sourceUrl && (c.sourceUrl.startsWith("https://") || c.sourceUrl.startsWith("http://"))) {
+      src.href = c.sourceUrl;
+      src.textContent = c.kind === "health" ? "영상 보기" : "출처 보기";
+      src.style.display = "inline";
+    } else {
+      src.style.display = "none";
+    }
+
+    const editBtn = document.getElementById("editBtn");
+    const delBtn = document.getElementById("delBtn");
+    editBtn.style.display = c.dbId ? "inline" : "none";
+    delBtn.style.display = c.dbId ? "inline" : "none";
+
+    document.getElementById("likeCount").textContent = String(state.likeCounts[c.key] || 0);
+    document.getElementById("counterText").textContent = `${currentIndex + 1} / ${cards.length}`;
+  };
+
+  if (animate) {
+    sheet.classList.add("flipping-out");
+    setTimeout(() => {
+      apply();
+      sheet.classList.remove("flipping-out");
+    }, 135);
+  } else {
+    apply();
+  }
+}
+
+function renderAuthorSelect() {
+  const sel = document.getElementById("authorSelect");
+  const saved = sessionStorage.getItem("lastAuthorId") || "mj";
+  sel.textContent = "";
+  for (const m of state.members) {
+    const opt = document.createElement("option");
+    opt.value = m.id;
+    opt.textContent = `${m.name} (${m.tag})`;
+    if (m.id === saved) opt.selected = true;
+    sel.appendChild(opt);
+  }
+}
+
+function renderArtPicker() {
+  const wrap = document.getElementById("artPicker");
+  wrap.textContent = "";
+  for (const a of ARTS) {
+    const btn = document.createElement("button");
+    btn.type = "button";
+    btn.className = "art-opt" + (selectedArt === a.file ? " selected" : "");
+    btn.title = a.label;
+    if (!a.file) {
+      btn.textContent = "그림 없음";
+    } else {
+      const img = document.createElement("img");
+      img.src = a.file;
+      img.alt = a.label;
+      btn.appendChild(img);
+    }
+    btn.addEventListener("click", () => {
+      selectedArt = a.file;
+      document.getElementById("uploadPreview").style.display = "none";
+      document.getElementById("uploadStatus").textContent = "";
+      renderArtPicker();
+    });
+    wrap.appendChild(btn);
+  }
+}
+
+// Vertical Strip Cropper (full width locked, never cuts left/right!)
+let cropState = {
+  img: null,
+  topPct: 0,
+  bottomPct: 0
+};
+
+function drawCropCanvas() {
+  const canvas = document.getElementById("cropCanvas");
+  const img = cropState.img;
+  if (!img) return;
+  const maxDispW = 720;
+  const scale = Math.min(1, maxDispW / img.width);
+  const cw = Math.max(1, Math.round(img.width * scale));
+  const ch = Math.max(1, Math.round(img.height * scale));
+  canvas.width = cw;
+  canvas.height = ch;
+
+  const ctx = canvas.getContext("2d");
+  ctx.clearRect(0, 0, cw, ch);
+  ctx.drawImage(img, 0, 0, cw, ch);
+
+  const topY = Math.round((cropState.topPct / 100) * ch);
+  const botY = Math.round((cropState.bottomPct / 100) * ch);
+  const keepY = Math.max(10, ch - topY - botY);
+
+  // Dim excluded top/bottom areas
+  ctx.fillStyle = "rgba(20, 15, 13, 0.58)";
+  if (topY > 0) ctx.fillRect(0, 0, cw, topY);
+  if (botY > 0) ctx.fillRect(0, topY + keepY, cw, ch - (topY + keepY));
+
+  // Crisp highlight border around kept region
+  ctx.strokeStyle = "#E9AAA7";
+  ctx.lineWidth = Math.max(3, Math.round(cw * 0.008));
+  ctx.strokeRect(2, topY + 2, cw - 4, keepY - 4);
+}
+
+function openCropper(img) {
+  cropState.img = img;
+  cropState.topPct = 0;
+  cropState.bottomPct = 0;
+  document.getElementById("cropTop").value = "0";
+  document.getElementById("cropBottom").value = "0";
+  document.getElementById("cropTopLabel").textContent = "0%";
+  document.getElementById("cropBottomLabel").textContent = "0%";
+  document.getElementById("cropOverlay").classList.add("open");
+  drawCropCanvas();
+}
+
+function closeCropper() {
+  document.getElementById("cropOverlay").classList.remove("open");
+  document.getElementById("photoUploadInput").value = "";
+}
+
+document.getElementById("cropTop").addEventListener("input", (e) => {
+  let v = Number(e.target.value) || 0;
+  if (v + cropState.bottomPct > 90) {
+    v = Math.max(0, 90 - cropState.bottomPct);
+    e.target.value = String(v);
+  }
+  cropState.topPct = v;
+  document.getElementById("cropTopLabel").textContent = v + "%";
+  drawCropCanvas();
+});
+
+document.getElementById("cropBottom").addEventListener("input", (e) => {
+  let v = Number(e.target.value) || 0;
+  if (cropState.topPct + v > 90) {
+    v = Math.max(0, 90 - cropState.topPct);
+    e.target.value = String(v);
+  }
+  cropState.bottomPct = v;
+  document.getElementById("cropBottomLabel").textContent = v + "%";
+  drawCropCanvas();
+});
+
+document.getElementById("cropCancelBtn").addEventListener("click", () => {
+  closeCropper();
+  document.getElementById("uploadStatus").textContent = "";
+});
+
+document.getElementById("cropApplyBtn").addEventListener("click", () => {
+  const img = cropState.img;
+  if (!img) return;
+  const sy = Math.round((cropState.topPct / 100) * img.height);
+  const sh = Math.max(12, Math.round(((100 - cropState.topPct - cropState.bottomPct) / 100) * img.height));
+  const outW = Math.min(720, img.width);
+  const outH = Math.max(24, Math.round(sh * (outW / img.width)));
+
+  const out = document.createElement("canvas");
+  out.width = outW;
+  out.height = outH;
+  out.getContext("2d").drawImage(img, 0, sy, img.width, sh, 0, 0, outW, outH);
+
+  let quality = 0.84;
+  let dataUrl = out.toDataURL("image/jpeg", quality);
+  while (dataUrl.length > 135000 && quality > 0.35) {
+    quality -= 0.08;
+    dataUrl = out.toDataURL("image/jpeg", quality);
+  }
+  if (dataUrl.length > 145000) {
+    const out2 = document.createElement("canvas");
+    out2.width = Math.max(120, Math.round(outW * 0.72));
+    out2.height = Math.max(24, Math.round(outH * 0.72));
+    out2.getContext("2d").drawImage(out, 0, 0, out2.width, out2.height);
+    dataUrl = out2.toDataURL("image/jpeg", 0.68);
+  }
+  selectedArt = dataUrl;
+  renderArtPicker();
+  const preview = document.getElementById("uploadPreview");
+  preview.src = dataUrl;
+  preview.style.display = "block";
+  document.getElementById("uploadStatus").textContent = "크롭 완료!";
+  closeCropper();
+});
+
+document.getElementById("photoUploadInput").addEventListener("change", (ev) => {
+  const file = ev.target.files && ev.target.files[0];
+  if (!file) return;
+  const statusEl = document.getElementById("uploadStatus");
+  statusEl.textContent = "사진 불러오는 중…";
+  const reader = new FileReader();
+  reader.onload = () => {
+    const img = new Image();
+    img.onload = () => {
+      statusEl.textContent = "";
+      openCropper(img);
+    };
+    img.onerror = () => {
+      statusEl.textContent = "이미지를 읽지 못했어요.";
+    };
+    img.src = reader.result;
+  };
+  reader.readAsDataURL(file);
+});
+
+function renderMembersDrawer() {
+  const list = document.getElementById("membersList");
+  list.textContent = "";
+  for (const m of state.members) {
+    const row = document.createElement("div");
+    row.className = "member-row";
+
+    const nameIn = document.createElement("input");
+    nameIn.className = "input";
+    nameIn.value = m.name;
+    nameIn.placeholder = "이름";
+
+    const tagIn = document.createElement("input");
+    tagIn.className = "input";
+    tagIn.value = m.tag;
+    tagIn.placeholder = "태그";
+
+    const saveBtn = document.createElement("button");
+    saveBtn.type = "button";
+    saveBtn.className = "pill-btn add-btn";
+    saveBtn.textContent = "저장";
+    saveBtn.addEventListener("click", async () => {
+      const name = nameIn.value.trim();
+      const tag = tagIn.value.trim() || name.slice(0, 4);
+      if (!name) return;
+      await postJson("/api/members/update", { id: m.id, name, tag }, "이름을 바꿨어요!");
+      renderMembersDrawer();
+    });
+
+    row.appendChild(nameIn);
+    row.appendChild(tagIn);
+    row.appendChild(saveBtn);
+    list.appendChild(row);
+  }
+}
+
+function renderListDrawer() {
+  const body = document.getElementById("listBody");
+  body.textContent = "";
+  const cards = filteredCards();
+  if (!cards.length) {
+    const empty = document.createElement("div");
+    empty.className = "empty-state";
+    empty.textContent = "표시할 카드가 없어요.";
+    body.appendChild(empty);
+    return;
+  }
+  cards.forEach((c, idx) => {
+    const btn = document.createElement("button");
+    btn.type = "button";
+    btn.className = "list-item";
+    const top = document.createElement("div");
+    top.className = "li-top";
+    const left = document.createElement("span");
+    left.textContent = c.kind === "takahashi" ? (c.key === "t28-escape" ? "5월 19일 예시 · 타카하시" : "타카하시 공식") : `${memberById(c.authorId).tag} 추천 · ${c.kind === "health" ? "건강 한줄" : "명언"}`;
+    const right = document.createElement("span");
+    right.textContent = `♡ ${state.likeCounts[c.key] || 0}`;
+    top.appendChild(left);
+    top.appendChild(right);
+
+    const ko = document.createElement("div");
+    ko.className = "li-ko";
+    ko.textContent = c.titleKo;
+
+    btn.appendChild(top);
+    btn.appendChild(ko);
+    btn.addEventListener("click", () => {
+      currentIndex = idx;
+      closeDrawers();
+      renderSheet(true);
+    });
+    body.appendChild(btn);
+  });
+}
+
+function openDrawer(id) {
+  closeDrawers();
+  document.getElementById("backdrop").classList.add("open");
+  document.getElementById(id).classList.add("open");
+}
+
+function closeDrawers() {
+  document.getElementById("backdrop").classList.remove("open");
+  document.querySelectorAll(".drawer").forEach(d => d.classList.remove("open"));
+}
+
+async function refreshState() {
+  try {
+    const res = await fetch(apiUrl("/api/state"), { headers: apiHeaders() });
+    if (!res.ok) { backendAvailable = false; return; }
+    const data = await res.json();
+    if (Array.isArray(data.members) && data.members.length) state.members = data.members;
+    if (Array.isArray(data.entries)) state.entries = data.entries;
+    if (data.likeCounts && typeof data.likeCounts === "object") state.likeCounts = data.likeCounts;
+    backendAvailable = true;
+    renderFilters();
+    renderSheet(false);
+  } catch (_) {
+    backendAvailable = false;
+  }
+}
+
+async function postJson(url, payload, okMsg) {
+  try {
+    const res = await fetch(apiUrl(url), {
+      method: "POST",
+      headers: apiHeaders(),
+      body: JSON.stringify(payload)
+    });
+    const data = await res.json();
+    if (!res.ok || data.ok === false) {
+      showToast(data.error || "저장하지 못했어요.");
+      return false;
+    }
+    if (Array.isArray(data.members)) state.members = data.members;
+    if (Array.isArray(data.entries)) state.entries = data.entries;
+    if (data.likeCounts) state.likeCounts = data.likeCounts;
+    renderFilters();
+    renderSheet(false);
+    if (okMsg) showToast(okMsg);
+    return true;
+  } catch (_) {
+    showToast("지금은 서버에 연결되지 않아요. 잠시 후 다시 시도해 주세요.");
+    return false;
+  }
+}
+
+function setKindUI(kind) {
+  selectedKind = kind;
+  document.getElementById("kindQuoteBtn").classList.toggle("active", kind === "quote");
+  document.getElementById("kindHealthBtn").classList.toggle("active", kind === "health");
+  const titleLabel = document.getElementById("titleLabel");
+  const titleInput = document.getElementById("titleInput");
+  const subLabel = document.getElementById("subLabel");
+  const subInput = document.getElementById("subInput");
+  if (kind === "health") {
+    titleLabel.textContent = "건강 유튜브 한 줄 제목";
+    titleInput.placeholder = "예: 식후 10분 산책이 혈당을 바꾸는 이유";
+    subLabel.textContent = "채널 / 영상 한 줄 소개 (선택)";
+    subInput.placeholder = "예: 의사 선생님이 알려 준 핵심만 쏙";
+  } else {
+    titleLabel.textContent = "큰 문장 (한국어)";
+    titleInput.placeholder = "예: 오늘도 나에게 친절하기로 해";
+    subLabel.textContent = "원문 또는 발언자 (선택)";
+    subInput.placeholder = "예: 좋아하는 책, 영화 대사 등";
+  }
+}
+
+// Events
+document.getElementById("addBtn").addEventListener("click", () => {
+  editingEntryId = null;
+  document.getElementById("addDrawerTitle").textContent = "새 한 장 올리기";
+  document.getElementById("submitEntryBtn").textContent = "일력에 함께 올리기";
+  document.getElementById("titleInput").value = "";
+  document.getElementById("subInput").value = "";
+  document.getElementById("linesInput").value = "";
+  document.getElementById("storyInput").value = "";
+  document.getElementById("urlInput").value = "";
+  document.getElementById("uploadPreview").style.display = "none";
+  document.getElementById("uploadStatus").textContent = "";
+  selectedArt = "art-asong-morning.jpg";
+  renderAuthorSelect();
+  renderArtPicker();
+  setKindUI("quote");
+  openDrawer("addDrawer");
+});
+
+document.getElementById("editBtn").addEventListener("click", (e) => {
+  e.stopPropagation();
+  const cards = filteredCards();
+  const c = cards[currentIndex];
+  if (!c || !c.dbId) return;
+  editingEntryId = c.dbId;
+  document.getElementById("addDrawerTitle").textContent = "올린 글 수정하기";
+  document.getElementById("submitEntryBtn").textContent = "수정 내용 저장";
+  renderAuthorSelect();
+  document.getElementById("authorSelect").value = c.authorId || "mj";
+  setKindUI(c.kind === "health" ? "health" : "quote");
+  document.getElementById("titleInput").value = c.titleKo || "";
+  document.getElementById("subInput").value = c.subText || "";
+  document.getElementById("linesInput").value = (c.lines || []).join("\n");
+  document.getElementById("storyInput").value = c.story || "";
+  document.getElementById("urlInput").value = c.sourceUrl || "";
+  selectedArt = typeof c.art === "string" ? c.art : "";
+  const preview = document.getElementById("uploadPreview");
+  const statusEl = document.getElementById("uploadStatus");
+  if (selectedArt.startsWith("data:image/")) {
+    preview.src = selectedArt;
+    preview.style.display = "block";
+    statusEl.textContent = "업로드한 사진";
+  } else {
+    preview.style.display = "none";
+    statusEl.textContent = "";
+  }
+  renderArtPicker();
+  openDrawer("addDrawer");
+});
+
+document.getElementById("membersBtn").addEventListener("click", () => {
+  renderMembersDrawer();
+  openDrawer("membersDrawer");
+});
+
+document.getElementById("listBtn").addEventListener("click", () => {
+  renderListDrawer();
+  openDrawer("listDrawer");
+});
+
+document.getElementById("backdrop").addEventListener("click", closeDrawers);
+document.querySelectorAll("[data-close]").forEach(b => b.addEventListener("click", closeDrawers));
+
+document.getElementById("kindQuoteBtn").addEventListener("click", () => setKindUI("quote"));
+document.getElementById("kindHealthBtn").addEventListener("click", () => setKindUI("health"));
+
+document.getElementById("submitEntryBtn").addEventListener("click", async () => {
+  const authorId = document.getElementById("authorSelect").value || "mj";
+  sessionStorage.setItem("lastAuthorId", authorId);
+  const titleKo = document.getElementById("titleInput").value.trim();
+  const subText = document.getElementById("subInput").value.trim();
+  const lines = document.getElementById("linesInput").value.split("\n").map(s => s.trim()).filter(Boolean);
+  const story = document.getElementById("storyInput").value.trim();
+  const sourceUrl = document.getElementById("urlInput").value.trim();
+
+  if (!titleKo) {
+    showToast("문장이나 제목을 입력해 주세요.");
+    return;
+  }
+
+  const url = editingEntryId ? `/api/entries/${editingEntryId}` : "/api/entries";
+  const method = editingEntryId ? "PUT" : "POST";
+  const payload = {
+    kind: selectedKind,
+    authorId,
+    titleKo,
+    subText,
+    lines,
+    story,
+    sourceUrl,
+    art: selectedArt
+  };
+
+  let ok = false;
+  try {
+    const res = await fetch(apiUrl(url), {
+      method,
+      headers: apiHeaders(),
+      body: JSON.stringify(payload)
+    });
+    const data = await res.json();
+    if (!res.ok || data.ok === false) {
+      showToast(data.error || "저장하지 못했어요.");
+    } else {
+      if (Array.isArray(data.members)) state.members = data.members;
+      if (Array.isArray(data.entries)) state.entries = data.entries;
+      if (data.likeCounts) state.likeCounts = data.likeCounts;
+      showToast(editingEntryId ? "수정했어요!" : "새 한 장을 올렸어요!");
+      ok = true;
+    }
+  } catch (_) {
+    showToast("지금은 서버에 연결되지 않아 저장할 수 없어요. 잠시 후 다시 시도해 주세요.");
+  }
+
+  if (ok) {
+    const wasEditing = Boolean(editingEntryId);
+    editingEntryId = null;
+    document.getElementById("titleInput").value = "";
+    document.getElementById("subInput").value = "";
+    document.getElementById("linesInput").value = "";
+    document.getElementById("storyInput").value = "";
+    document.getElementById("urlInput").value = "";
+    document.getElementById("uploadPreview").style.display = "none";
+    document.getElementById("uploadStatus").textContent = "";
+    if (!wasEditing) {
+      activeFilter = "all";
+      currentIndex = 0;
+    }
+    renderFilters();
+    renderSheet(true);
+    closeDrawers();
+  }
+});
+
+document.getElementById("likeBtn").addEventListener("click", async (e) => {
+  e.stopPropagation();
+  const cards = filteredCards();
+  if (!cards.length) return;
+  const c = cards[currentIndex];
+  await postJson("/api/likes/toggle", { entryKey: c.key });
+});
+
+document.getElementById("delBtn").addEventListener("click", async (e) => {
+  e.stopPropagation();
+  const cards = filteredCards();
+  const c = cards[currentIndex];
+  if (!c || !c.dbId) return;
+  try {
+    const res = await fetch(apiUrl(`/api/entries/${c.dbId}`), { method: "DELETE", headers: apiHeaders() });
+    const data = await res.json();
+    if (res.ok && data.ok !== false) {
+      if (Array.isArray(data.entries)) state.entries = data.entries;
+      if (data.likeCounts) state.likeCounts = data.likeCounts;
+      currentIndex = 0;
+      renderSheet(true);
+      showToast("카드를 지웠어요.");
+    }
+  } catch (_) {
+    showToast("지금은 서버에 연결되지 않아 지울 수 없어요. 잠시 후 다시 시도해 주세요.");
+  }
+});
+
+document.getElementById("prevBtn").addEventListener("click", () => {
+  const cards = filteredCards();
+  if (!cards.length) return;
+  currentIndex = (currentIndex - 1 + cards.length) % cards.length;
+  renderSheet(true);
+});
+
+document.getElementById("nextBtn").addEventListener("click", () => {
+  const cards = filteredCards();
+  if (!cards.length) return;
+  currentIndex = (currentIndex + 1) % cards.length;
+  renderSheet(true);
+});
+
+document.getElementById("todayBtn").addEventListener("click", () => {
+  activeFilter = "all";
+  currentIndex = 0;
+  renderFilters();
+  renderSheet(true);
+});
+
+document.getElementById("exampleBtn").addEventListener("click", () => {
+  activeFilter = "all";
+  const idx = allCards().findIndex(c => c.key === "t28-escape");
+  currentIndex = idx >= 0 ? idx : 0;
+  renderFilters();
+  renderSheet(true);
+});
+
+document.getElementById("sheet").addEventListener("click", (e) => {
+  if (e.target.closest("a") || e.target.closest("button")) return;
+  const cards = filteredCards();
+  if (!cards.length) return;
+  currentIndex = (currentIndex + 1) % cards.length;
+  renderSheet(true);
+});
+
+document.addEventListener("visibilitychange", () => {
+  if (document.visibilityState === "visible") refreshState();
+});
+
+// ---------- PWA + 아침 Web Push 알림 (매일 06:00 KST) ----------
+const pushBtn = document.getElementById("pushBtn");
+let pushSubscribed = false;
+
+function isStandalone() {
+  return window.matchMedia("(display-mode: standalone)").matches || window.navigator.standalone === true;
+}
+
+function isIOS() {
+  return /iphone|ipad|ipod/i.test(navigator.userAgent) || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
+}
+
+function pushSupported() {
+  return "serviceWorker" in navigator && "PushManager" in window && "Notification" in window;
+}
+
+function urlBase64ToUint8Array(base64String) {
+  const padding = "=".repeat((4 - (base64String.length % 4)) % 4);
+  const base64 = (base64String + padding).replace(/-/g, "+").replace(/_/g, "/");
+  const raw = atob(base64);
+  const out = new Uint8Array(raw.length);
+  for (let i = 0; i < raw.length; i++) out[i] = raw.charCodeAt(i);
+  return out;
+}
+
+async function getPushRegistration() {
+  if (!("serviceWorker" in navigator)) return null;
+  try {
+    return await navigator.serviceWorker.ready;
+  } catch (_) {
+    return null;
+  }
+}
+
+async function currentPushSubscription() {
+  const reg = await getPushRegistration();
+  if (!reg || !reg.pushManager) return null;
+  try {
+    return await reg.pushManager.getSubscription();
+  } catch (_) {
+    return null;
+  }
+}
+
+function setPushBtn(subscribed) {
+  pushSubscribed = Boolean(subscribed);
+  pushBtn.textContent = subscribed ? "🔔 알림 켜짐" : "🔔 알림";
+  pushBtn.classList.toggle("push-on", pushSubscribed);
+}
+
+async function registerSubscriptionToServer(sub) {
+  const payload = typeof sub.toJSON === "function" ? sub.toJSON() : { endpoint: sub.endpoint };
+  const res = await fetch(apiUrl("/api/push/subscribe"), {
+    method: "POST",
+    headers: apiHeaders(),
+    body: JSON.stringify({ subscription: payload, userKey: getUserKey() })
+  });
+  return res.ok;
+}
+
+async function enablePush() {
+  if (isIOS() && !isStandalone()) {
+    showToast("아이폰은 공유(⬆️) → ‘홈 화면에 추가’ 후 앱에서 알림을 켤 수 있어요.", 5200);
+    return;
+  }
+  if (!pushSupported()) {
+    showToast("이 브라우저는 알림을 지원하지 않아요.", 3200);
+    return;
+  }
+
+  const perm = await Notification.requestPermission();
+  if (perm !== "granted") {
+    showToast("알림이 꺼져 있어요. 기기 설정에서 알림을 허용해 주세요.", 3600);
+    return;
+  }
+
+  let publicKey = null;
+  try {
+    const res = await fetch(apiUrl("/api/push/public-key"));
+    if (res.ok) {
+      const data = await res.json();
+      publicKey = data.publicKey || null;
+    }
+  } catch (_) {}
+
+  if (!publicKey) {
+    showToast("알림 서버가 아직 준비되지 않았어요. 잠시 후 다시 눌러 주세요.", 3600);
+    return;
+  }
+
+  const reg = await getPushRegistration();
+  if (!reg || !reg.pushManager) {
+    showToast("알림을 준비하지 못했어요. 잠시 후 다시 시도해 주세요.", 3200);
+    return;
+  }
+
+  let sub = await reg.pushManager.getSubscription();
+  if (!sub) {
+    sub = await reg.pushManager.subscribe({
+      userVisibleOnly: true,
+      applicationServerKey: urlBase64ToUint8Array(publicKey)
+    });
+  }
+
+  const saved = await registerSubscriptionToServer(sub);
+  if (!saved) {
+    showToast("알림 등록에 실패했어요. 잠시 후 다시 시도해 주세요.", 3200);
+    return;
+  }
+
+  setPushBtn(true);
+  showToast(`${PUSH_TIME_KST}에 알림을 보내 드릴게요 ☀️`, 3200);
+}
+
+async function disablePush() {
+  const sub = await currentPushSubscription();
+  if (sub) {
+    const endpoint = sub.endpoint;
+    try { await sub.unsubscribe(); } catch (_) {}
+    try {
+      await fetch(apiUrl("/api/push/unsubscribe"), {
+        method: "POST",
+        headers: apiHeaders(),
+        body: JSON.stringify({ endpoint })
+      });
+    } catch (_) {}
+  }
+  setPushBtn(false);
+  showToast("아침 알림을 껐어요.", 2200);
+}
+
+pushBtn.addEventListener("click", async () => {
+  pushBtn.disabled = true;
+  try {
+    // 아이폰 Safari 는 사용자 입력 직후에 바로 권한 요청을 해야 해서 await 없이 분기
+    if (pushSubscribed) await disablePush();
+    else await enablePush();
+  } catch (_) {
+    showToast("알림 설정 중 문제가 생겼어요. 잠시 후 다시 시도해 주세요.", 3200);
+  } finally {
+    pushBtn.disabled = false;
+  }
+});
+
+if ("serviceWorker" in navigator) {
+  window.addEventListener("load", () => {
+    navigator.serviceWorker.register("./sw.js").catch(() => {});
+  });
+
+  // 이미 알림을 켜 둔 기기라면 서버 등록을 조용히 다시 맞춰 둠
+  currentPushSubscription().then(async (sub) => {
+    if (!sub) return;
+    setPushBtn(true);
+    try { await registerSubscriptionToServer(sub); } catch (_) {}
+  });
+}
+
+renderFilters();
+renderSheet(false);
+refreshState();
+</script>
+</body>
+</html>
