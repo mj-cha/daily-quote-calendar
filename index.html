@@ -1051,9 +1051,9 @@
   .notify-mini-link { color: var(--sky); text-decoration: underline; text-underline-offset: 2px; }
 
   @media (min-width: 720px) {
-    .stage { justify-content: center; padding: 28px 24px; }
-    .topbar, .filter-strip, .calendar-wrap, .controls, .sub-meta { max-width: 500px; }
-    .art-box { height: 224px; }
+    .stage { justify-content: flex-start; padding: max(22px, env(safe-area-inset-top)) 20px max(32px, env(safe-area-inset-bottom)); }
+    .topbar, .filter-strip, .calendar-wrap, .controls, .sub-meta { max-width: 580px; }
+    .art-box { max-height: 360px; }
   }
 
   /* Discreet bottom-left BGM button */
@@ -1366,6 +1366,8 @@
 </div>
 
 <div class="toast" id="toast"></div>
+<audio id="bgmAudio" src="bgm.mp3" loop preload="auto"></audio>
+<button class="fab-bgm" id="bgmBtn" type="button" aria-label="배경음악 켜기" aria-pressed="false">♪</button>
 
 <script>
 const ARTS = [
@@ -2710,7 +2712,7 @@ refreshState();
   const audio = document.getElementById("bgmAudio");
   const btn = document.getElementById("bgmBtn");
   if (!audio || !btn) return;
-  audio.volume = 0.35;
+  audio.volume = 0.5;
 
   let userMuted = sessionStorage.getItem("bgmMuted") === "1";
 
@@ -2817,7 +2819,5 @@ refreshState();
   });
 })();
 </script>
-<audio id="bgmAudio" src="bgm.mp3" loop preload="auto"></audio>
-<button class="fab-bgm" id="bgmBtn" type="button" aria-label="배경음악 켜기" aria-pressed="false">♪</button>
 </body>
 </html>
