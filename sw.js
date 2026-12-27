@@ -1,6 +1,6 @@
 /* 우리들의 다정한 명언일력 — Service Worker (앱 껍데기 캐시 + 사람별 시간 Web Push) */
 
-const CACHE_NAME = "daily-quote-v8";
+const CACHE_NAME = "daily-quote-v9";
 
 const APP_SHELL = [
   "./",

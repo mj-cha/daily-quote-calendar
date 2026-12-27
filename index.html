@@ -91,14 +91,13 @@
     flex-direction: column;
     align-items: center;
     padding: max(14px, env(safe-area-inset-top)) 14px max(28px, env(safe-area-inset-bottom));
-    gap: 12px;
+    gap: 10px;
   }
 
   .topbar {
     width: 100%;
     max-width: 460px;
     display: flex;
-    flex-wrap: wrap;
     align-items: center;
     justify-content: space-between;
     gap: 8px;
@@ -122,28 +121,43 @@
     display: inline-block;
   }
 
+  .toolbar {
+    width: 100%;
+    max-width: 460px;
+    min-width: 0;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 6px;
+    overflow-x: auto;
+    scrollbar-width: none;
+    padding: 0;
+  }
+  .toolbar::-webkit-scrollbar { display: none; }
+
   .top-actions {
     display: flex;
-    flex-wrap: wrap;
+    align-items: center;
     justify-content: flex-end;
-    gap: 6px;
+    gap: 4px;
+    flex: 0 0 auto;
   }
 
   .pill-btn {
-    min-height: 30px;
-    padding: 0 11px;
+    min-height: 28px;
+    padding: 0 9px;
     border-radius: 999px;
     border: 1px solid var(--btn-border);
     background: var(--btn-bg);
     color: var(--ink);
     font-family: inherit;
-    font-size: 12px;
+    font-size: 11.5px;
     font-weight: 600;
     cursor: pointer;
     display: inline-flex;
     align-items: center;
     justify-content: center;
-    gap: 4px;
+    gap: 3px;
     transition: transform 0.12s ease;
     white-space: nowrap;
   }
@@ -163,38 +177,30 @@
 
   .pill-btn:disabled { opacity: 0.6; }
 
-  @media (max-width: 460px) {
-    .brand { flex: 1 1 100%; }
-    .top-actions { flex: 1 1 100%; justify-content: flex-start; gap: 5px; }
-    .top-actions .pill-btn { flex: 0 0 auto; padding: 0 11px; }
-  }
-
   /* Filter strip */
   .filter-strip {
-    width: 100%;
-    max-width: 460px;
-    min-width: 0;
     display: flex;
-    gap: 6px;
-    overflow-x: auto;
-    padding: 2px 1px 4px;
-    scrollbar-width: none;
+    align-items: center;
+    gap: 4px;
+    flex: 0 0 auto;
+    min-width: 0;
+    padding: 0;
   }
-  .filter-strip::-webkit-scrollbar { display: none; }
 
   .chip {
     flex: 0 0 auto;
-    min-height: 36px;
-    padding: 0 12px;
+    min-height: 28px;
+    padding: 0 9px;
     border-radius: 999px;
     border: 1px solid var(--btn-border);
     background: var(--btn-bg);
     color: var(--ink-soft);
     font-family: inherit;
-    font-size: 12.5px;
+    font-size: 11.5px;
     font-weight: 600;
     cursor: pointer;
     transition: all 0.15s ease;
+    white-space: nowrap;
   }
 
   .chip.active {
@@ -1052,7 +1058,7 @@
 
   @media (min-width: 720px) {
     .stage { justify-content: flex-start; padding: max(22px, env(safe-area-inset-top)) 20px max(32px, env(safe-area-inset-bottom)); }
-    .topbar, .filter-strip, .calendar-wrap, .controls, .sub-meta { max-width: 580px; }
+    .topbar, .toolbar, .calendar-wrap, .controls, .sub-meta { max-width: 580px; }
     .art-box { max-height: 360px; }
   }
 
@@ -1120,14 +1126,16 @@
       <span>우리들의 다정한 명언일력</span>
       <button class="install-mini-btn" id="installBtn" type="button" title="홈 화면이나 PC에 앱으로 설치">↓ 앱 설치</button>
     </div>
+  </div>
+
+  <div class="toolbar">
+    <div class="filter-strip" id="filterStrip" aria-label="태그 필터"></div>
     <div class="top-actions">
       <button class="pill-btn" id="listBtn" type="button">목록</button>
       <button class="pill-btn" id="pushBtn" type="button" title="알림 시간 설정">🔔 알림</button>
       <button class="pill-btn add-btn" id="addBtn" type="button">+ 올리기</button>
     </div>
   </div>
-
-  <div class="filter-strip" id="filterStrip" aria-label="태그 필터"></div>
 
   <div class="calendar-wrap">
     <div class="stub">
