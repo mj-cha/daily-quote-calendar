@@ -1393,7 +1393,6 @@ const WEEKDAYS = ["일요일", "월요일", "화요일", "수요일", "목요일
 // 외부 웹(PWA) 설정 — Worker 주소는 ?api= 쿼리로 바꿔서 테스트할 수 있음
 const API_BASE = (new URLSearchParams(location.search).get("api") || "https://daily-quote-api.mj-awethings.workers.dev").replace(/\/+$/, "");
 const apiUrl = (path) => `${API_BASE}${path.startsWith("/") ? path : "/" + path}`;
-const PUSH_TIME_KST = "매일 아침 6시";
 
 function getUserKey() {
   try {
