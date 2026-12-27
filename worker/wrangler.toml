@@ -14,3 +14,8 @@ crons = ["0 21 * * *"]
 # binding = "DB"
 # database_name = "daily-quote-db"
 # database_id = "PASTE_YOUR_D1_DATABASE_ID"
+
+[[d1_databases]]
+binding = "DB"
+database_name = "daily-quote-db"
+database_id = "86320e40-fd4d-48b2-8bcb-55a2f3fd8b94"
