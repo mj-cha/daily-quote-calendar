@@ -959,6 +959,43 @@
     .topbar, .filter-strip, .calendar-wrap, .controls, .sub-meta { max-width: 500px; }
     .art-box { height: 224px; }
   }
+
+  /* Discreet bottom-left BGM button */
+  .fab-bgm {
+    position: fixed;
+    left: 16px;
+    bottom: max(18px, env(safe-area-inset-bottom));
+    width: 44px;
+    height: 44px;
+    border-radius: 50%;
+    background: var(--btn-bg);
+    border: 1px solid var(--btn-border);
+    box-shadow: 0 4px 14px rgba(80, 56, 48, 0.14);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 18px;
+    color: var(--ink-soft);
+    opacity: 0.78;
+    z-index: 40;
+    cursor: pointer;
+    padding: 0;
+    transition: opacity 0.15s ease, transform 0.15s ease, border-color 0.2s ease, color 0.2s ease;
+  }
+  .fab-bgm:active {
+    opacity: 1;
+    transform: scale(0.94);
+  }
+  .fab-bgm.playing {
+    opacity: 0.96;
+    border-color: var(--stub-top);
+    color: var(--rose);
+    animation: bgmPulse 2.4s ease-in-out infinite;
+  }
+  @keyframes bgmPulse {
+    0%, 100% { box-shadow: 0 4px 14px rgba(80, 56, 48, 0.14); }
+    50% { box-shadow: 0 4px 18px rgba(200, 109, 108, 0.34); }
+  }
 </style>
 </head>
 <body>
@@ -2165,6 +2202,70 @@ if ("serviceWorker" in navigator) {
 renderFilters();
 renderSheet(false);
 refreshState();
+
+// Gentle looping BGM control
+(function setupBgm() {
+  const audio = document.getElementById("bgmAudio");
+  const btn = document.getElementById("bgmBtn");
+  if (!audio || !btn) return;
+  audio.volume = 0.35;
+
+  let userMuted = sessionStorage.getItem("bgmMuted") === "1";
+
+  function updateBtn(playing) {
+    btn.classList.toggle("playing", playing);
+    btn.textContent = playing ? "♫" : "♪";
+    btn.setAttribute("aria-label", playing ? "배경음악 끄기" : "배경음악 켜기");
+    btn.setAttribute("aria-pressed", playing ? "true" : "false");
+  }
+
+  function tryPlay(showMsg) {
+    audio.play().then(() => {
+      updateBtn(true);
+      if (showMsg) showToast("배경음악을 켰어요");
+    }).catch(() => {
+      updateBtn(false);
+    });
+  }
+
+  btn.addEventListener("click", (e) => {
+    e.stopPropagation();
+    if (!audio.paused) {
+      audio.pause();
+      userMuted = true;
+      sessionStorage.setItem("bgmMuted", "1");
+      updateBtn(false);
+      showToast("배경음악을 껐어요");
+    } else {
+      userMuted = false;
+      sessionStorage.setItem("bgmMuted", "0");
+      tryPlay(true);
+    }
+  });
+
+  if (!userMuted) {
+    audio.play().then(() => {
+      updateBtn(true);
+    }).catch(() => {
+      updateBtn(false);
+      const resumeOnFirstTap = (ev) => {
+        if (ev.target && ev.target.closest && ev.target.closest("#bgmBtn")) {
+          document.removeEventListener("pointerdown", resumeOnFirstTap);
+          return;
+        }
+        document.removeEventListener("pointerdown", resumeOnFirstTap);
+        if (!userMuted && audio.paused) {
+          tryPlay(false);
+        }
+      };
+      document.addEventListener("pointerdown", resumeOnFirstTap, { once: true, passive: true });
+    });
+  } else {
+    updateBtn(false);
+  }
+})();
 </script>
+<audio id="bgmAudio" src="bgm.mp3" loop preload="auto"></audio>
+<button class="fab-bgm" id="bgmBtn" type="button" aria-label="배경음악 켜기" aria-pressed="false">♪</button>
 </body>
 </html>
