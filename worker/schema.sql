@@ -32,7 +32,38 @@ CREATE TABLE IF NOT EXISTS push_subscriptions (
   p256dh TEXT NOT NULL,
   auth TEXT NOT NULL,
   user_key TEXT NOT NULL DEFAULT 'anon',
-  created_at TEXT NOT NULL
+  created_at TEXT NOT NULL,
+  notify_time TEXT NOT NULL DEFAULT '06:00',   -- 사람별 알림 시간 (KST, 15분 칸 HH:MM)
+  last_sent_date TEXT,                         -- 마지막으로 푸시 보낸 KST 날짜 (YYYY-MM-DD)
+  author_id TEXT DEFAULT 'anon'
+);
+
+CREATE TABLE IF NOT EXISTS push_log (
+  id INTEGER PRIMARY KEY AUTOINCREMENT,
+  endpoint TEXT,
+  entry_id INTEGER,
+  quote_key TEXT,
+  kind TEXT NOT NULL DEFAULT '',
+  sent_date TEXT NOT NULL,
+  sent_at TEXT NOT NULL,
+  is_test INTEGER NOT NULL DEFAULT 0
+);
+CREATE INDEX IF NOT EXISTS idx_push_log_entry ON push_log (entry_id);
+CREATE INDEX IF NOT EXISTS idx_push_log_quote ON push_log (quote_key);
+
+CREATE TABLE IF NOT EXISTS daily_picks (
+  pick_date TEXT PRIMARY KEY,                  -- KST 날짜 (YYYY-MM-DD)
+  quote_key TEXT NOT NULL DEFAULT '',
+  kind TEXT NOT NULL DEFAULT '',
+  entry_id INTEGER,
+  reason TEXT NOT NULL DEFAULT '',
+  exhausted INTEGER NOT NULL DEFAULT 0,
+  title_ko TEXT NOT NULL DEFAULT '',
+  sub_text TEXT NOT NULL DEFAULT '',
+  author_id TEXT NOT NULL DEFAULT '',
+  author_tag TEXT NOT NULL DEFAULT '',
+  body TEXT NOT NULL DEFAULT '',
+  created_at TEXT NOT NULL DEFAULT ''
 );
 
 CREATE TABLE IF NOT EXISTS settings (

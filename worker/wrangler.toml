@@ -3,9 +3,9 @@ main = "src/index.js"
 compatibility_date = "2026-12-27"
 workers_dev = true
 
-# 매일 아침 06:00 KST (= 전날 21:00 UTC) 아침 알림
+# 15분마다 실행(매시 00·15·30·45분 UTC) → 구독자 각자의 notify_time(KST 15분 칸)에 맞춰 발송
 [triggers]
-crons = ["0 21 * * *"]
+crons = ["*/15 * * * *"]
 
 # D1 바인딩은 아래 명령이 wrangler.toml에 자동으로 추가합니다.
 #   wrangler d1 create daily-quote-db --update-config --binding DB --location apac

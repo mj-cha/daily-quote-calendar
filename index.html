@@ -954,6 +954,102 @@
     line-height: 1.6;
   }
 
+  /* 알림 설정 · 미리보기 */
+  .push-preview {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    padding: 12px;
+    border-radius: 16px;
+    border: 1px solid var(--rule);
+    background: linear-gradient(160deg, var(--wall-accent) 0%, var(--rose-soft) 100%);
+  }
+  .push-preview-meta {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    padding: 0 3px;
+    font-size: 12px;
+    color: var(--ink-mute);
+  }
+  .push-preview-meta strong { font-size: 12.5px; color: var(--ink-soft); }
+  .push-banner {
+    display: flex;
+    gap: 10px;
+    align-items: flex-start;
+    padding: 12px;
+    border-radius: 16px;
+    border: 1px solid var(--paper-edge);
+    background: var(--paper);
+    box-shadow: 0 6px 16px var(--shadow);
+  }
+  .push-banner-icon {
+    width: 38px;
+    height: 38px;
+    flex: 0 0 38px;
+    border-radius: 10px;
+    object-fit: cover;
+    display: block;
+  }
+  .push-banner-icon.is-emoji {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: var(--rose-soft);
+    font-size: 19px;
+  }
+  .push-banner-main { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 3px; }
+  .push-banner-top {
+    display: flex;
+    justify-content: space-between;
+    gap: 8px;
+    font-size: 11.5px;
+    color: var(--ink-mute);
+  }
+  .push-banner-app {
+    font-weight: 700;
+    color: var(--ink-soft);
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  .push-banner-title { font-size: 12.5px; font-weight: 700; color: var(--ink); }
+  .push-banner-body {
+    font-family: "Hahmlet", "Pretendard", serif;
+    font-size: 14px;
+    font-weight: 600;
+    line-height: 1.45;
+    color: var(--ink);
+    word-break: keep-all;
+  }
+  .push-banner-foot {
+    margin-top: 3px;
+    padding: 4px 8px;
+    border-radius: 8px;
+    background: var(--butter-soft);
+    color: var(--butter-ink);
+    font-size: 11.5px;
+    font-weight: 600;
+    line-height: 1.4;
+  }
+  .push-preview-source {
+    padding: 0 3px;
+    font-size: 11.5px;
+    color: var(--ink-mute);
+    line-height: 1.4;
+  }
+  .push-preview-source:empty { display: none; }
+  .notify-time-row { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+  .notify-time-row input[type="time"] { width: 136px; flex: 0 0 auto; }
+  .notify-chips { display: flex; flex-wrap: wrap; gap: 6px; }
+  .notify-chips .chip { min-height: 38px; padding: 0 10px; }
+  .notify-warn { background: var(--butter-soft); color: var(--butter-ink); }
+  .notify-actions { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+  .notify-actions .wide { grid-column: 1 / -1; }
+  .notify-actions .ctrl-btn { width: 100%; }
+  .notify-actions .ctrl-btn:disabled { opacity: 0.45; cursor: default; }
+  .notify-mini-link { color: var(--sky); text-decoration: underline; text-underline-offset: 2px; }
+
   @media (min-width: 720px) {
     .stage { justify-content: center; padding: 28px 24px; }
     .topbar, .filter-strip, .calendar-wrap, .controls, .sub-meta { max-width: 500px; }
@@ -1008,7 +1104,7 @@
     <div class="top-actions">
       <button class="pill-btn" id="membersBtn" type="button">멤버</button>
       <button class="pill-btn" id="listBtn" type="button">목록</button>
-      <button class="pill-btn" id="pushBtn" type="button" title="매일 아침 6시 알림">🔔 알림</button>
+      <button class="pill-btn" id="pushBtn" type="button" title="사람별 알림 시간 설정">🔔 알림</button>
       <button class="pill-btn add-btn" id="addBtn" type="button">+ 올리기</button>
     </div>
   </div>
@@ -1160,6 +1256,52 @@
     <button class="pill-btn" data-close type="button">닫기</button>
   </div>
   <div class="drawer-body" id="listBody"></div>
+</section>
+
+<!-- Notify Drawer -->
+<section class="drawer" id="notifyDrawer" aria-label="알림 설정">
+  <div class="drawer-head">
+    <span class="drawer-title">🔔 알림</span>
+    <button class="pill-btn" data-close type="button">닫기</button>
+  </div>
+  <div class="drawer-body">
+    <div class="push-preview" aria-label="알림 화면 미리보기">
+      <div class="push-preview-meta">
+        <strong id="notifyPreviewDate">오늘</strong>
+        <span id="notifyPreviewClock">오전 6:00</span>
+      </div>
+      <div class="push-banner">
+        <img class="push-banner-icon" id="notifyIcon" src="icon-192.png" alt="">
+        <div class="push-banner-main">
+          <div class="push-banner-top">
+            <span class="push-banner-app">우리들의 다정한 명언일력</span>
+            <span id="notifyBannerTime">오전 6:00</span>
+          </div>
+          <div class="push-banner-title" id="notifyBannerTitle">오늘의 한 장</div>
+          <div class="push-banner-body" id="notifyBannerBody"></div>
+          <div class="push-banner-foot" id="notifyBannerFoot" hidden></div>
+        </div>
+      </div>
+      <div class="push-preview-source" id="notifyPreviewSource"></div>
+    </div>
+
+    <div>
+      <label class="field-label" for="notifyTimeInput">내 알림 시간</label>
+      <div class="notify-time-row">
+        <input class="input" id="notifyTimeInput" type="time" step="900" value="06:00">
+        <div class="notify-chips" id="notifyChips"></div>
+      </div>
+    </div>
+
+    <div class="share-note">새 글 우선 → 랜덤 순환 · 당일 날짜 자동 표시</div>
+    <div class="share-note notify-warn" id="notifyExhaustedNote" hidden></div>
+
+    <div class="notify-actions">
+      <button class="ctrl-btn primary wide" id="notifyMainBtn" type="button">알림 켜기</button>
+      <button class="ctrl-btn" id="notifyTestBtn" type="button">테스트 알림</button>
+      <button class="ctrl-btn" id="notifyOffBtn" type="button">알림 끄기</button>
+    </div>
+  </div>
 </section>
 
 <!-- Crop Modal -->
@@ -1908,6 +2050,7 @@ document.getElementById("kindHealthBtn").addEventListener("click", () => setKind
 document.getElementById("submitEntryBtn").addEventListener("click", async () => {
   const authorId = document.getElementById("authorSelect").value || "mj";
   sessionStorage.setItem("lastAuthorId", authorId);
+  try { localStorage.setItem("dq_author_id", authorId); } catch (_) {}
   const titleKo = document.getElementById("titleInput").value.trim();
   const subText = document.getElementById("subInput").value.trim();
   const lines = document.getElementById("linesInput").value.split("\n").map(s => s.trim()).filter(Boolean);
@@ -2042,9 +2185,18 @@ document.addEventListener("visibilitychange", () => {
   if (document.visibilityState === "visible") refreshState();
 });
 
-// ---------- PWA + 아침 Web Push 알림 (매일 06:00 KST) ----------
+// ---------- PWA + 사람별 알림 시간 Web Push ----------
 const pushBtn = document.getElementById("pushBtn");
 let pushSubscribed = false;
+
+const NOTIFY_TIME_KEY = "dq_notify_time";
+const NOTIFY_DEFAULT_TIME = "06:00";
+const NOTIFY_CHIPS = ["06:00", "07:00", "08:00", "09:00", "21:00"];
+const NOTIFY_FOOTER_TEXT = "보여줄 새 카드가 다 돌았어요 · 새 문장을 올려 주세요";
+const NOTIFY_EXHAUSTED_TEXT = "새 글이 모두 한 번씩 표시됐어요. 한 장 올려 주시면 다음 알림에 먼저 떠요.";
+const NOTIFY_EMPTY_TEXT = "아직 올라온 글이 없어요. 한 장 올려 주시면 다음 알림에 먼저 떠요.";
+
+let notifyPreview = null;
 
 function isStandalone() {
   return window.matchMedia("(display-mode: standalone)").matches || window.navigator.standalone === true;
@@ -2086,23 +2238,242 @@ async function currentPushSubscription() {
   }
 }
 
+function getSavedAuthorId() {
+  try {
+    return localStorage.getItem("dq_author_id") || "anon";
+  } catch (_) {
+    return "anon";
+  }
+}
+
+function normalizeNotifyTimeClient(v) {
+  const m = String(v == null ? "" : v).trim().match(/^([01]?\d|2[0-3]):([0-5]\d)$/);
+  if (!m) return null;
+  const hh = Number(m[1]);
+  const mm = Math.floor(Number(m[2]) / 15) * 15;
+  return `${String(hh).padStart(2, "0")}:${String(mm).padStart(2, "0")}`;
+}
+
+function getNotifyTime() {
+  try {
+    return normalizeNotifyTimeClient(localStorage.getItem(NOTIFY_TIME_KEY)) || NOTIFY_DEFAULT_TIME;
+  } catch (_) {
+    return NOTIFY_DEFAULT_TIME;
+  }
+}
+
+function setNotifyTime(v) {
+  const t = normalizeNotifyTimeClient(v) || NOTIFY_DEFAULT_TIME;
+  try { localStorage.setItem(NOTIFY_TIME_KEY, t); } catch (_) {}
+  return t;
+}
+
+function formatKoreanTime(hhmm) {
+  const [h, m] = (normalizeNotifyTimeClient(hhmm) || NOTIFY_DEFAULT_TIME).split(":").map(Number);
+  const ap = h < 12 ? "오전" : "오후";
+  const h12 = h % 12 === 0 ? 12 : h % 12;
+  return `${ap} ${h12}:${String(m).padStart(2, "0")}`;
+}
+
+function kstTodayLabel() {
+  const d = getTodayKST();
+  return `${d.getMonth() + 1}월 ${d.getDate()}일 (${"일월화수목금토"[d.getDay()]})`;
+}
+
+function kstTodayFullLabel() {
+  const d = getTodayKST();
+  return `${d.getFullYear()}년 ${d.getMonth() + 1}월 ${d.getDate()}일 (${"일월화수목금토"[d.getDay()]}요일)`;
+}
+
+function localNextPreview() {
+  const entries = (state.entries || []).slice().sort((a, b) => Number(b.id) - Number(a.id));
+  if (entries.length) {
+    const e = entries[0];
+    const m = memberById(e.authorId);
+    return {
+      dateFull: kstTodayFullLabel(),
+      dateLabel: kstTodayLabel(),
+      title: `${kstTodayLabel()} · 오늘의 한 장`,
+      body: `“${e.titleKo}” — ${m.tag} 추천`,
+      footer: "",
+      exhausted: false,
+      reason: "new",
+      totalEntriesCount: entries.length,
+      unshownEntriesCount: entries.length,
+    };
+  }
+  const d = getTodayKST();
+  const idx = (d.getFullYear() * 372 + (d.getMonth() + 1) * 31 + d.getDate()) % TAKAHASHI_QUOTES.length;
+  const q = TAKAHASHI_QUOTES[idx];
+  return {
+    dateFull: kstTodayFullLabel(),
+    dateLabel: kstTodayLabel(),
+    title: `${kstTodayLabel()} · 오늘의 한 장`,
+    body: `“${q.ko}” — 타카하시 수첩대상`,
+    footer: NOTIFY_FOOTER_TEXT,
+    exhausted: true,
+    reason: "builtin",
+    totalEntriesCount: 0,
+    unshownEntriesCount: 0,
+  };
+}
+
+function notifyReasonLine(reason) {
+  if (reason === "new") return "다음 알림 · 새 글 먼저";
+  if (reason === "repeat") return "다음 알림 · 랜덤 순환";
+  if (reason === "builtin") return "다음 알림 · 타카하시 한 장";
+  return "";
+}
+
+function renderNotifyChips() {
+  const wrap = document.getElementById("notifyChips");
+  if (!wrap) return;
+  const cur = getNotifyTime();
+  wrap.textContent = "";
+  for (const t of NOTIFY_CHIPS) {
+    const b = document.createElement("button");
+    b.type = "button";
+    b.className = "chip" + (cur === t ? " active" : "");
+    b.textContent = t;
+    b.addEventListener("click", () => changeNotifyTime(t));
+    wrap.appendChild(b);
+  }
+}
+
+function refreshNotifyButtons() {
+  const main = document.getElementById("notifyMainBtn");
+  const test = document.getElementById("notifyTestBtn");
+  const off = document.getElementById("notifyOffBtn");
+  if (main) main.textContent = pushSubscribed ? "시간 저장" : "알림 켜기";
+  if (test) test.disabled = !pushSubscribed;
+  if (off) off.disabled = !pushSubscribed;
+}
+
+function renderNotifyModal() {
+  const time = getNotifyTime();
+  const input = document.getElementById("notifyTimeInput");
+  if (input && input.value !== time) input.value = time;
+  const clock = formatKoreanTime(time);
+  document.getElementById("notifyPreviewClock").textContent = clock;
+  document.getElementById("notifyBannerTime").textContent = clock;
+
+  const p = notifyPreview || localNextPreview();
+  document.getElementById("notifyPreviewDate").textContent = p.dateFull || kstTodayFullLabel();
+  document.getElementById("notifyBannerTitle").textContent = p.title || `${kstTodayLabel()} · 오늘의 한 장`;
+  document.getElementById("notifyBannerBody").textContent = p.body || "";
+
+  const footEl = document.getElementById("notifyBannerFoot");
+  if (p.footer) {
+    footEl.textContent = p.footer;
+    footEl.hidden = false;
+  } else {
+    footEl.textContent = "";
+    footEl.hidden = true;
+  }
+
+  const exEl = document.getElementById("notifyExhaustedNote");
+  if (p.exhausted) {
+    exEl.textContent = (Number(p.totalEntriesCount) || 0) === 0 ? NOTIFY_EMPTY_TEXT : NOTIFY_EXHAUSTED_TEXT;
+    exEl.hidden = false;
+  } else {
+    exEl.textContent = "";
+    exEl.hidden = true;
+  }
+
+  const srcEl = document.getElementById("notifyPreviewSource");
+  const bits = [];
+  const reasonLine = notifyReasonLine(p.reason);
+  if (reasonLine) bits.push(reasonLine);
+  bits.push(pushSubscribed ? "이 기기는 알림 켜짐" : "이 기기는 아직 알림 꺼짐");
+  srcEl.textContent = bits.join(" · ");
+
+  renderNotifyChips();
+  refreshNotifyButtons();
+}
+
 function setPushBtn(subscribed) {
   pushSubscribed = Boolean(subscribed);
   pushBtn.textContent = subscribed ? "🔔 알림 켜짐" : "🔔 알림";
   pushBtn.classList.toggle("push-on", pushSubscribed);
+  refreshNotifyButtons();
 }
 
-async function registerSubscriptionToServer(sub) {
+async function registerSubscriptionToServer(sub, notifyTime) {
   const payload = typeof sub.toJSON === "function" ? sub.toJSON() : { endpoint: sub.endpoint };
+  const body = { subscription: payload, userKey: getUserKey(), authorId: getSavedAuthorId() };
+  if (notifyTime) body.notifyTime = notifyTime;
   const res = await fetch(apiUrl("/api/push/subscribe"), {
     method: "POST",
     headers: apiHeaders(),
-    body: JSON.stringify({ subscription: payload, userKey: getUserKey() })
+    body: JSON.stringify(body)
   });
   return res.ok;
 }
 
-async function enablePush() {
+async function saveNotifyTimeToServer(endpoint, time) {
+  try {
+    const res = await fetch(apiUrl("/api/push/settings"), {
+      method: "POST",
+      headers: apiHeaders(),
+      body: JSON.stringify({ endpoint, notifyTime: time, authorId: getSavedAuthorId() })
+    });
+    const data = await res.json().catch(() => ({}));
+    return res.ok && data.ok !== false;
+  } catch (_) {
+    return false;
+  }
+}
+
+async function changeNotifyTime(v) {
+  const t = setNotifyTime(v);
+  renderNotifyModal();
+  if (!pushSubscribed) {
+    showToast(`${formatKoreanTime(t)} · 알림을 켜면 이 시간에 보내 드려요`);
+    return;
+  }
+  const sub = await currentPushSubscription();
+  if (!sub) return;
+  const ok = await saveNotifyTimeToServer(sub.endpoint, t);
+  if (ok) showToast(`알림 시간을 ${formatKoreanTime(t)}로 저장했어요`);
+  else showToast("시간을 저장하지 못했어요. 잠시 후 다시 시도해 주세요.", 3200);
+}
+
+async function loadNotifyPreview() {
+  let endpoint = "";
+  try {
+    const sub = await currentPushSubscription();
+    if (sub) endpoint = sub.endpoint;
+  } catch (_) {}
+  try {
+    const q = endpoint ? `?endpoint=${encodeURIComponent(endpoint)}` : "";
+    const res = await fetch(apiUrl(`/api/push/preview${q}`));
+    if (!res.ok) throw new Error("preview");
+    const data = await res.json();
+    if (!data || data.ok === false) throw new Error("preview");
+    notifyPreview = {
+      dateFull: data.dateFull || kstTodayFullLabel(),
+      dateLabel: data.dateLabel || kstTodayLabel(),
+      title: data.title || `${kstTodayLabel()} · 오늘의 한 장`,
+      body: data.body || "",
+      footer: data.footer || "",
+      exhausted: !!data.exhausted,
+      reason: data.reason || "new",
+      totalEntriesCount: Number(data.totalEntriesCount || 0),
+      unshownEntriesCount: Number(data.unshownEntriesCount || 0),
+    };
+    if (data.notifyTime) {
+      try {
+        if (!localStorage.getItem(NOTIFY_TIME_KEY)) setNotifyTime(data.notifyTime);
+      } catch (_) {}
+    }
+    if (data.subscribed && !pushSubscribed) setPushBtn(true);
+  } catch (_) {
+    notifyPreview = localNextPreview();
+  }
+  renderNotifyModal();
+}
+
+async function enablePush(notifyTime) {
   if (isIOS() && !isStandalone()) {
     showToast("아이폰은 공유(⬆️) → ‘홈 화면에 추가’ 후 앱에서 알림을 켤 수 있어요.", 5200);
     return;
@@ -2146,14 +2517,16 @@ async function enablePush() {
     });
   }
 
-  const saved = await registerSubscriptionToServer(sub);
+  const time = setNotifyTime(notifyTime || getNotifyTime());
+  const saved = await registerSubscriptionToServer(sub, time);
   if (!saved) {
     showToast("알림 등록에 실패했어요. 잠시 후 다시 시도해 주세요.", 3200);
     return;
   }
 
   setPushBtn(true);
-  showToast(`${PUSH_TIME_KST}에 알림을 보내 드릴게요 ☀️`, 3200);
+  renderNotifyModal();
+  showToast(`${formatKoreanTime(time)}에 알림을 보내 드릴게요 ☀️`, 3200);
 }
 
 async function disablePush() {
@@ -2170,20 +2543,73 @@ async function disablePush() {
     } catch (_) {}
   }
   setPushBtn(false);
-  showToast("아침 알림을 껐어요.", 2200);
+  renderNotifyModal();
+  showToast("알림을 껐어요.", 2200);
 }
 
-pushBtn.addEventListener("click", async () => {
-  pushBtn.disabled = true;
+pushBtn.addEventListener("click", () => {
+  notifyPreview = null;
+  renderNotifyModal();
+  openDrawer("notifyDrawer");
+  loadNotifyPreview();
+});
+
+document.getElementById("notifyTimeInput").addEventListener("change", (e) => {
+  changeNotifyTime(e.target.value);
+});
+
+document.getElementById("notifyMainBtn").addEventListener("click", async () => {
+  const btn = document.getElementById("notifyMainBtn");
+  const time = getNotifyTime();
+  btn.disabled = true;
   try {
-    // 아이폰 Safari 는 사용자 입력 직후에 바로 권한 요청을 해야 해서 await 없이 분기
-    if (pushSubscribed) await disablePush();
-    else await enablePush();
+    if (pushSubscribed) {
+      const sub = await currentPushSubscription();
+      if (sub) {
+        const ok = await saveNotifyTimeToServer(sub.endpoint, time);
+        if (ok) showToast(`알림 시간을 ${formatKoreanTime(time)}로 저장했어요`);
+        else showToast("시간을 저장하지 못했어요. 잠시 후 다시 시도해 주세요.", 3200);
+      } else {
+        await enablePush(time);
+      }
+    } else {
+      await enablePush(time);
+    }
   } catch (_) {
     showToast("알림 설정 중 문제가 생겼어요. 잠시 후 다시 시도해 주세요.", 3200);
   } finally {
-    pushBtn.disabled = false;
+    btn.disabled = false;
+    renderNotifyModal();
   }
+});
+
+document.getElementById("notifyTestBtn").addEventListener("click", async () => {
+  const btn = document.getElementById("notifyTestBtn");
+  const sub = await currentPushSubscription();
+  if (!sub) {
+    showToast("먼저 알림을 켜 주세요.");
+    return;
+  }
+  btn.disabled = true;
+  try {
+    const res = await fetch(apiUrl("/api/push/test"), {
+      method: "POST",
+      headers: apiHeaders(),
+      body: JSON.stringify({ endpoint: sub.endpoint })
+    });
+    const data = await res.json().catch(() => ({}));
+    if (res.ok && data.ok !== false) showToast("테스트 알림을 보냈어요");
+    else showToast(data.error || "테스트 알림을 보내지 못했어요.", 3200);
+  } catch (_) {
+    showToast("지금은 서버에 연결되지 않아요. 잠시 후 다시 시도해 주세요.");
+  } finally {
+    btn.disabled = !pushSubscribed;
+  }
+});
+
+document.getElementById("notifyOffBtn").addEventListener("click", async () => {
+  await disablePush();
+  renderNotifyModal();
 });
 
 if ("serviceWorker" in navigator) {
@@ -2191,11 +2617,15 @@ if ("serviceWorker" in navigator) {
     navigator.serviceWorker.register("./sw.js").catch(() => {});
   });
 
-  // 이미 알림을 켜 둔 기기라면 서버 등록을 조용히 다시 맞춰 둠
+  // 이미 알림을 켜 둔 기기라면 서버 등록을 조용히 다시 맞춰 둠 (저장된 내 시간은 건드리지 않음)
   currentPushSubscription().then(async (sub) => {
     if (!sub) return;
     setPushBtn(true);
-    try { await registerSubscriptionToServer(sub); } catch (_) {}
+    try {
+      let savedTime = null;
+      try { savedTime = normalizeNotifyTimeClient(localStorage.getItem(NOTIFY_TIME_KEY)); } catch (_) {}
+      await registerSubscriptionToServer(sub, savedTime || undefined);
+    } catch (_) {}
   });
 }
 

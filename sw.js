@@ -1,6 +1,6 @@
-/* 우리들의 다정한 명언일력 — Service Worker (앱 껍데기 캐시 + 아침 Web Push) */
+/* 우리들의 다정한 명언일력 — Service Worker (앱 껍데기 캐시 + 사람별 시간 Web Push) */
 
-const CACHE_NAME = "daily-quote-v3";
+const CACHE_NAME = "daily-quote-v4";
 
 const APP_SHELL = [
   "./",
@@ -94,13 +94,15 @@ self.addEventListener("push", (event) => {
   }
 
   const title = data.title || "우리들의 다정한 명언일력";
+  const baseBody = data.body || "오늘의 한 장이 도착했어요 ☀️";
+  const body = data.footer ? `${baseBody}\n${data.footer}` : baseBody;
   const options = {
-    body: data.body || "오늘의 한 장이 도착했어요 ☀️",
+    body,
     icon: new URL("./icon-192.png", self.registration.scope).href,
     badge: new URL("./icon-192.png", self.registration.scope).href,
     tag: data.tag || "daily-quote",
     renotify: true,
-    data: { url: data.url || "./" },
+    data: { url: data.url || "./", date: data.date || "", quoteKey: data.quoteKey || "" },
   };
 
   event.waitUntil(self.registration.showNotification(title, options));

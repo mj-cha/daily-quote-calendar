@@ -2,7 +2,7 @@
  * 우리들의 다정한 명언일력 — Cloudflare Worker API
  *
  * - D1 바인딩: DB
- * - Cron Trigger: "0 21 * * *" (UTC) = 매일 06:00 KST 아침 Web Push 알림
+ * - Cron Trigger: 매시 00·15·30·45분 (UTC) — 구독자 각자의 notify_time(15분 단위, KST) 칸에 Web Push
  * - VAPID 키는 첫 요청 때 자동 생성해 D1 settings 테이블에 보관합니다(별도 시크릿 설정 불필요).
  *
  * 라우트
@@ -12,12 +12,50 @@
  *   POST   /api/members/update
  *   POST   /api/likes/toggle
  *   GET    /api/push/public-key POST /api/push/subscribe   POST /api/push/unsubscribe
+ *   POST   /api/push/settings   POST /api/push/test        GET  /api/push/preview
  */
 
 const SERVICE = "daily-quote-api";
 const VAPID_SUBJECT = "https://github.com/mj-cha";
-const PUSH_CRON_UTC = "0 21 * * *"; // 매일 06:00 KST
-const PUSH_TIME_KST = "매일 아침 06:00";
+const PUSH_CRON_UTC = "*/15 * * * *"; // 15분마다 실행 → 구독자별 notify_time(KST) 칸에 발송
+const PUSH_MODE = "per-user-time";
+const DEFAULT_NOTIFY_TIME = "06:00";
+const NOTIFY_STEP_MIN = 15;
+const EXHAUSTED_FOOTER = "보여줄 새 카드가 다 돌았어요 · 새 문장을 올려 주세요";
+
+// 사용자 글이 하나도 없을 때 쓰는 타카하시 수첩대상 기본 문장 풀 (index.html 의 TAKAHASHI_QUOTES 와 같은 id·문장)
+const BUILTIN_QUOTES = [
+  { id: "t30-grand", ko: "기운 챙겼어?" },
+  { id: "t28-escape", ko: "도망치렴. 도망치지 말라고 하는 건 인간뿐이야." },
+  { id: "t29-grand", ko: "오늘은 누구를 기쁘게 해 줄까?" },
+  { id: "t30-ito", ko: "쟤가 이득 본 건, 내 손해가 아니야." },
+  { id: "t30-higashi", ko: "이렇게 예쁜 아침이, 매일 오고 있었던 거야?" },
+  { id: "t30-hirano", ko: "오늘은 나랑 약속이 있어서…" },
+  { id: "t30-mom", ko: "많이 걱정했던 것도 다 행복이었어." },
+  { id: "t30-life", ko: "지금, 인생 하는 중이네~" },
+  { id: "t30-mistake", ko: "자, 신나게 틀려 보자!" },
+  { id: "t29-cloud", ko: "나는 지금 구름 샤워 중이야!" },
+  { id: "t29-oh", ko: "‘오!’ 하는 사이에 지난 인생이었어." },
+  { id: "t29-short", ko: "인생은 말야, 조금씩 모자라서 재밌는 거야." },
+  { id: "t29-nothing", ko: "난 커서 아무것도 안 될 거야!" },
+  { id: "t29-pain", ko: "모든 아픔은 다 성장통이야." },
+  { id: "t29-eyelid", ko: "지금 내 눈꺼풀 위에 행복이 내려앉았어." },
+  { id: "t28-grand", ko: "나이는 먹는 게 아니라, 감사히 받는 거야." },
+  { id: "t28-radio", ko: "라디오 좀 밝혀 줘." },
+  { id: "t28-shake", ko: "다리가 떨리는 건, 맞서고 있다는 증거야." },
+  { id: "t28-someday", ko: "‘언젠가’는 네가 직접 마중 나가야 해." },
+  { id: "t28-bye", ko: "정말 좋아하니까, 바이바이해도 괜찮아." },
+  { id: "t28-yesterday", ko: "어제까지의 내가 괜찮다고 말해 줬어." },
+  { id: "t27-grand", ko: "네 안엔 여러 명의 네가 있어도 괜찮아." },
+  { id: "t27-seat", ko: "다시 태어나면 내가 양보할게." },
+  { id: "t27-first", ko: "‘처음’을 즐겨 봐!" },
+  { id: "t27-tomorrow", ko: "내일 일정은 ‘기운 차리기’야." },
+  { id: "t26-grand", ko: "행복해, 왜냐면 나니까!" },
+  { id: "t26-breeze", ko: "인생에 소중한 건 산들바람이야." },
+  { id: "t26-drum", ko: "두근거리는 건 말야, 힘내자고 용기의 북이 울리는 거야." },
+  { id: "t24-tie", ko: "인연은 끊는 게 아니라, 푸는 거야." },
+  { id: "t12-stop", ko: "잠시 멈춰 서는 것도 하나의 ‘움직임’이야." },
+];
 
 const DEFAULT_ART = "art-asong-morning.jpg";
 const ALLOWED_ARTS = new Set([
@@ -91,6 +129,69 @@ function concatBytes(...parts) {
 
 function kstDateString(nowMs = Date.now()) {
   return new Date(nowMs + 9 * 60 * 60 * 1000).toISOString().slice(0, 10);
+}
+
+const KST_OFFSET_MS = 9 * 60 * 60 * 1000;
+const WEEKDAY_KO_SHORT = ["일", "월", "화", "수", "목", "금", "토"];
+
+function pad2(n) {
+  return String(n).padStart(2, "0");
+}
+
+/** 현재 시각의 KST 날짜·시각과 15분 칸(bucket, HH:MM)을 돌려준다 */
+function kstParts(nowMs = Date.now()) {
+  const d = new Date(nowMs + KST_OFFSET_MS);
+  const y = d.getUTCFullYear();
+  const mo = d.getUTCMonth() + 1;
+  const da = d.getUTCDate();
+  const hh = d.getUTCHours();
+  const mm = d.getUTCMinutes();
+  const bucketMm = Math.floor(mm / NOTIFY_STEP_MIN) * NOTIFY_STEP_MIN;
+  return {
+    date: `${y}-${pad2(mo)}-${pad2(da)}`,
+    year: y,
+    month: mo,
+    day: da,
+    hh,
+    mm,
+    time: `${pad2(hh)}:${pad2(mm)}`,
+    bucket: `${pad2(hh)}:${pad2(bucketMm)}`,
+    weekdayIdx: d.getUTCDay(),
+    weekday: WEEKDAY_KO_SHORT[d.getUTCDay()],
+  };
+}
+
+/** "YYYY-MM-DD" → { monthDay: "12월 28일 (월)", title: "12월 28일 (월) · 오늘의 한 장", full } */
+function formatKstDate(dateStr) {
+  const m = String(dateStr || "").match(/^(\d{4})-(\d{2})-(\d{2})$/);
+  if (!m) return { date: String(dateStr || ""), monthDay: "", weekday: "", full: "", title: "오늘의 한 장" };
+  const y = Number(m[1]);
+  const mo = Number(m[2]);
+  const da = Number(m[3]);
+  const wd = WEEKDAY_KO_SHORT[new Date(Date.UTC(y, mo - 1, da)).getUTCDay()];
+  const monthDay = `${mo}월 ${da}일 (${wd})`;
+  return {
+    date: `${y}-${pad2(mo)}-${pad2(da)}`,
+    monthDay,
+    weekday: wd,
+    full: `${y}년 ${mo}월 ${da}일 (${wd}요일)`,
+    title: `${monthDay} · 오늘의 한 장`,
+  };
+}
+
+/** "7:30" → "07:30", "07:22" → "07:15" (15분 칸). 형식이 틀리면 null */
+function normalizeNotifyTime(value) {
+  const s = String(value == null ? "" : value).trim();
+  const m = s.match(/^([01]?\d|2[0-3]):([0-5]\d)$/);
+  if (!m) return null;
+  const hh = Number(m[1]);
+  const mm = Math.floor(Number(m[2]) / NOTIFY_STEP_MIN) * NOTIFY_STEP_MIN;
+  return `${pad2(hh)}:${pad2(mm)}`;
+}
+
+function shortenQuote(text, maxLen = 90) {
+  const s = String(text == null ? "" : text).replace(/\s+/g, " ").trim();
+  return s.length > maxLen ? s.slice(0, maxLen - 1) + "…" : s;
 }
 
 async function safeJson(request) {
@@ -361,51 +462,401 @@ async function sendWebPush(sub, payloadBytes, keys) {
   return res.status;
 }
 
-function buildDailyPushPayload() {
-  // 매일 아침 06:00 KST — 짧고 다정하게 한 줄
-  return encodeUtf8(
-    JSON.stringify({
-      title: "우리들의 다정한 명언일력",
-      body: "오늘의 한 장이 도착했어요 ☀️",
-      tag: "daily-quote",
-      url: "./",
-    })
-  );
+// ---------- 알림 순환: 새 글 우선 → 랜덤 순환 → (없으면) 타카하시 기본 문장 ----------
+
+let __schemaReady = false;
+
+/** live D1 에도 안전하게: 새 테이블은 IF NOT EXISTS, 빠진 열은 ALTER 로 보충 (migration 전이어도 동작) */
+async function ensurePushSchema(env, { force = false } = {}) {
+  if (__schemaReady && !force) return;
+  try {
+    await env.DB.prepare(
+      "CREATE TABLE IF NOT EXISTS push_log (" +
+        "id INTEGER PRIMARY KEY AUTOINCREMENT, " +
+        "endpoint TEXT, " +
+        "entry_id INTEGER, " +
+        "quote_key TEXT, " +
+        "kind TEXT NOT NULL DEFAULT '', " +
+        "sent_date TEXT NOT NULL, " +
+        "sent_at TEXT NOT NULL, " +
+        "is_test INTEGER NOT NULL DEFAULT 0)"
+    ).run();
+    await env.DB.prepare("CREATE INDEX IF NOT EXISTS idx_push_log_entry ON push_log (entry_id)").run();
+    await env.DB.prepare("CREATE INDEX IF NOT EXISTS idx_push_log_quote ON push_log (quote_key)").run();
+    await env.DB.prepare(
+      "CREATE TABLE IF NOT EXISTS daily_picks (" +
+        "pick_date TEXT PRIMARY KEY, " +
+        "quote_key TEXT NOT NULL DEFAULT '', " +
+        "kind TEXT NOT NULL DEFAULT '', " +
+        "entry_id INTEGER, " +
+        "reason TEXT NOT NULL DEFAULT '', " +
+        "exhausted INTEGER NOT NULL DEFAULT 0, " +
+        "title_ko TEXT NOT NULL DEFAULT '', " +
+        "sub_text TEXT NOT NULL DEFAULT '', " +
+        "author_id TEXT NOT NULL DEFAULT '', " +
+        "author_tag TEXT NOT NULL DEFAULT '', " +
+        "body TEXT NOT NULL DEFAULT '', " +
+        "created_at TEXT NOT NULL DEFAULT '')"
+    ).run();
+    const colsRes = await env.DB.prepare("PRAGMA table_info(push_subscriptions)").all();
+    const cols = new Set((colsRes.results || []).map((r) => r.name));
+    const addCols = [
+      ["notify_time", "TEXT NOT NULL DEFAULT '06:00'"],
+      ["last_sent_date", "TEXT"],
+      ["author_id", "TEXT DEFAULT 'anon'"],
+    ];
+    for (const [name, ddl] of addCols) {
+      if (!cols.has(name)) {
+        try {
+          await env.DB.prepare(`ALTER TABLE push_subscriptions ADD COLUMN ${name} ${ddl}`).run();
+        } catch (_) {}
+      }
+    }
+    __schemaReady = true;
+  } catch (err) {
+    console.log("schema ensure skipped", err && err.message);
+  }
 }
 
-async function runDailyPush(env) {
-  const subsRes = await env.DB.prepare("SELECT endpoint, p256dh, auth FROM push_subscriptions").all();
-  const subs = subsRes.results || [];
-  if (!subs.length) return { total: 0, sent: 0, removed: 0, failed: 0 };
+/**
+ * 오늘(또는 다음) 알림에 띄울 한 장 고르기 — 순수 함수.
+ *  1) 아직 한 번도 푸시로 나가지 않은 사용자 글 중 가장 새 글(id 큰 것)
+ *  2) 사용자 글이 있지만 모두 한 번씩 나갔으면 → 직전에 보낸 글을 뺀 랜덤(글이 1장이면 그 글)
+ *  3) 사용자 글이 하나도 없으면 → 타카하시 수첩대상 기본 문장(안 나간 것 먼저, 다 돌면 직전 것 빼고 랜덤)
+ * exhausted = 보여줄 새 사용자 글이 없음
+ */
+function selectNextPick({
+  entries,
+  members,
+  shownEntryIds,
+  lastEntryId,
+  builtinQuotes,
+  shownQuoteKeys,
+  lastQuoteKey,
+  random = Math.random,
+}) {
+  const memberTags = {};
+  for (const m of members || []) memberTags[m.id] = m.tag || m.name || m.id;
 
+  const userEntries = (entries || [])
+    .slice()
+    .sort((a, b) => Number(b.id) - Number(a.id));
+  const shownEntries = shownEntryIds instanceof Set ? shownEntryIds : new Set((shownEntryIds || []).map(Number));
+  const shownQuotes = shownQuoteKeys instanceof Set ? shownQuoteKeys : new Set(shownQuoteKeys || []);
+
+  const pickRandom = (pool) => {
+    const r = Number(random());
+    const idx = Number.isFinite(r) ? Math.min(pool.length - 1, Math.max(0, Math.floor(r * pool.length))) : 0;
+    return pool[idx];
+  };
+
+  const fromUserEntry = (e, reason, exhausted) => {
+    const tag = memberTags[e.authorId] || e.authorId || "함께";
+    return {
+      kind: "user",
+      entryId: Number(e.id),
+      quoteKey: `u_${e.id}`,
+      titleKo: e.titleKo || "",
+      subText: e.subText || "",
+      authorId: e.authorId || "",
+      authorTag: tag,
+      createdAt: e.createdAt || "",
+      body: `“${shortenQuote(e.titleKo)}” — ${tag} 추천`,
+      reason,
+      exhausted,
+    };
+  };
+
+  const unshownEntries = userEntries.filter((e) => !shownEntries.has(Number(e.id)));
+  if (unshownEntries.length) {
+    return fromUserEntry(unshownEntries[0], "new", false);
+  }
+
+  if (userEntries.length) {
+    let pool = userEntries;
+    if (userEntries.length > 1 && lastEntryId != null) {
+      const withoutLast = userEntries.filter((e) => Number(e.id) !== Number(lastEntryId));
+      if (withoutLast.length) pool = withoutLast;
+    }
+    return fromUserEntry(pickRandom(pool), "repeat", true);
+  }
+
+  const quotes = builtinQuotes || [];
+  if (quotes.length) {
+    const unshownQuotes = quotes.filter((q) => !shownQuotes.has(q.id));
+    let pool = unshownQuotes;
+    let reason = "builtin";
+    if (!pool.length) {
+      pool = quotes;
+      if (quotes.length > 1 && lastQuoteKey) {
+        const withoutLast = quotes.filter((q) => q.id !== lastQuoteKey);
+        if (withoutLast.length) pool = withoutLast;
+      }
+    }
+    const q = pickRandom(pool);
+    return {
+      kind: "builtin",
+      entryId: null,
+      quoteKey: q.id,
+      titleKo: q.ko,
+      subText: "",
+      authorId: "takahashi",
+      authorTag: "타카하시",
+      createdAt: "",
+      body: `“${shortenQuote(q.ko)}” — 타카하시 수첩대상`,
+      reason,
+      exhausted: true,
+    };
+  }
+
+  return {
+    kind: "empty",
+    entryId: null,
+    quoteKey: "",
+    titleKo: "오늘의 한 장",
+    subText: "",
+    authorId: "",
+    authorTag: "",
+    createdAt: "",
+    body: "아직 보여 드릴 카드가 없어요. 새 문장을 한 장 올려 주세요.",
+    reason: "empty",
+    exhausted: true,
+  };
+}
+
+async function loadPickContext(env) {
+  const membersRes = await env.DB.prepare("SELECT id, name, tag FROM members ORDER BY sort_order, id").all();
+  const entriesRes = await env.DB.prepare(
+    "SELECT id, kind, author_id, title_ko, sub_text, created_at FROM entries ORDER BY id DESC LIMIT 200"
+  ).all();
+  const entries = (entriesRes.results || []).map((r) => ({
+    id: Number(r.id),
+    kind: r.kind,
+    authorId: r.author_id,
+    titleKo: r.title_ko,
+    subText: r.sub_text || "",
+    createdAt: r.created_at || "",
+  }));
+
+  let shownEntryIds = new Set();
+  let lastEntryId = null;
+  let shownQuoteKeys = new Set();
+  let lastQuoteKey = null;
+  try {
+    const shownRes = await env.DB.prepare(
+      "SELECT DISTINCT entry_id FROM push_log WHERE is_test = 0 AND entry_id IS NOT NULL"
+    ).all();
+    shownEntryIds = new Set((shownRes.results || []).map((r) => Number(r.entry_id)));
+    const lastRes = await env.DB.prepare(
+      "SELECT entry_id FROM push_log WHERE is_test = 0 AND entry_id IS NOT NULL ORDER BY id DESC LIMIT 1"
+    ).first();
+    if (lastRes && lastRes.entry_id != null) lastEntryId = Number(lastRes.entry_id);
+
+    const shownQRes = await env.DB.prepare(
+      "SELECT DISTINCT quote_key FROM push_log WHERE is_test = 0 AND quote_key IS NOT NULL AND entry_id IS NULL"
+    ).all();
+    shownQuoteKeys = new Set((shownQRes.results || []).map((r) => String(r.quote_key)));
+    const lastQRes = await env.DB.prepare(
+      "SELECT quote_key FROM push_log WHERE is_test = 0 AND quote_key IS NOT NULL AND entry_id IS NULL ORDER BY id DESC LIMIT 1"
+    ).first();
+    if (lastQRes && lastQRes.quote_key) lastQuoteKey = String(lastQRes.quote_key);
+  } catch (_) {}
+
+  return {
+    members: (membersRes.results || []).map((r) => ({ id: r.id, name: r.name, tag: r.tag })),
+    entries,
+    shownEntryIds,
+    lastEntryId,
+    shownQuoteKeys,
+    lastQuoteKey,
+  };
+}
+
+const PICK_COLUMNS =
+  "pick_date, quote_key, kind, entry_id, reason, exhausted, title_ko, sub_text, author_id, author_tag, body, created_at";
+
+function rowToPick(r) {
+  return {
+    pickDate: r.pick_date || null,
+    quoteKey: r.quote_key || "",
+    kind: r.kind || "",
+    entryId: r.entry_id == null ? null : Number(r.entry_id),
+    reason: r.reason || "new",
+    exhausted: !!Number(r.exhausted),
+    titleKo: r.title_ko || "",
+    subText: r.sub_text || "",
+    authorId: r.author_id || "",
+    authorTag: r.author_tag || "",
+    body: r.body || "",
+    createdAt: r.created_at || "",
+  };
+}
+
+/**
+ * 그 날짜(KST)의 한 장을 정한다. 이미 정해져 있으면 그 카드를 그대로 돌려준다(모든 구독자가 같은 날 같은 카드).
+ * persist=false: 저장하지 않고 후보만 계산(미리보기·테스트용, 순환을 소비하지 않음)
+ */
+async function resolveDailyPick(env, dateKst, { persist = true, random = Math.random } = {}) {
+  await ensurePushSchema(env);
+  const existing = await env.DB.prepare(
+    `SELECT ${PICK_COLUMNS} FROM daily_picks WHERE pick_date = ?`
+  )
+    .bind(dateKst)
+    .first();
+  if (existing) return rowToPick(existing);
+
+  const ctx = await loadPickContext(env);
+  const candidate = selectNextPick({
+    entries: ctx.entries,
+    members: ctx.members,
+    shownEntryIds: ctx.shownEntryIds,
+    lastEntryId: ctx.lastEntryId,
+    builtinQuotes: BUILTIN_QUOTES,
+    shownQuoteKeys: ctx.shownQuoteKeys,
+    lastQuoteKey: ctx.lastQuoteKey,
+    random,
+  });
+  candidate.pickDate = dateKst;
+  if (!persist) return candidate;
+
+  await env.DB.prepare(
+    "INSERT OR IGNORE INTO daily_picks (pick_date, quote_key, kind, entry_id, reason, exhausted, title_ko, sub_text, author_id, author_tag, body, created_at) " +
+      "VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)"
+  )
+    .bind(
+      dateKst,
+      candidate.quoteKey,
+      candidate.kind,
+      candidate.entryId,
+      candidate.reason,
+      candidate.exhausted ? 1 : 0,
+      candidate.titleKo,
+      candidate.subText,
+      candidate.authorId,
+      candidate.authorTag,
+      candidate.body,
+      new Date().toISOString()
+    )
+    .run();
+
+  const saved = await env.DB.prepare(`SELECT ${PICK_COLUMNS} FROM daily_picks WHERE pick_date = ?`)
+    .bind(dateKst)
+    .first();
+  return saved ? rowToPick(saved) : candidate;
+}
+
+/** 아직 푸시로 나가지 않은 사용자 글이 몇 장인지 */
+async function entryCounts(env) {
+  const totalRow = await env.DB.prepare("SELECT COUNT(*) AS c FROM entries").first();
+  const unshownRow = await env.DB.prepare(
+    "SELECT COUNT(*) AS c FROM entries WHERE id NOT IN (SELECT entry_id FROM push_log WHERE is_test = 0 AND entry_id IS NOT NULL)"
+  ).first();
+  const totalEntriesCount = Number(totalRow && totalRow.c ? totalRow.c : 0);
+  const unshownEntriesCount = Number(unshownRow && unshownRow.c ? unshownRow.c : 0);
+  return {
+    totalEntriesCount,
+    unshownEntriesCount,
+    shownEntriesCount: Math.max(0, totalEntriesCount - unshownEntriesCount),
+    exhausted: unshownEntriesCount === 0,
+  };
+}
+
+/** 알림 payload: 제목·본문에 오늘(KST) 날짜, 다 돌았으면 아래 한 줄 안내 */
+function buildDailyPushPayload(pick, dateKst) {
+  const dateInfo = formatKstDate(dateKst);
+  return {
+    title: dateInfo.title,
+    body: pick.body,
+    footer: pick.exhausted ? EXHAUSTED_FOOTER : "",
+    date: dateKst,
+    dateLabel: dateInfo.monthDay,
+    tag: "daily-quote",
+    url: "./",
+    kind: pick.kind,
+    quoteKey: pick.quoteKey,
+    entryId: pick.entryId == null ? null : Number(pick.entryId),
+    reason: pick.reason,
+    exhausted: !!pick.exhausted,
+  };
+}
+
+async function recordPushSent(env, endpoint, dateKst, pick, { isTest = false } = {}) {
+  await env.DB.prepare(
+    "INSERT INTO push_log (endpoint, entry_id, quote_key, kind, sent_date, sent_at, is_test) VALUES (?, ?, ?, ?, ?, ?, ?)"
+  )
+    .bind(
+      endpoint,
+      pick.entryId == null ? null : Number(pick.entryId),
+      pick.quoteKey || "",
+      pick.kind || "",
+      dateKst,
+      new Date().toISOString(),
+      isTest ? 1 : 0
+    )
+    .run();
+  if (!isTest) {
+    await env.DB.prepare("UPDATE push_subscriptions SET last_sent_date = ? WHERE endpoint = ?")
+      .bind(dateKst, endpoint)
+      .run();
+  }
+}
+
+/** Cron: 지금 15분 칸(KST)과 notify_time 이 같고 오늘 아직 안 보낸 구독자에게 오늘의 한 장을 보낸다 */
+async function runDailyPush(env, nowMs = Date.now()) {
+  await ensurePushSchema(env);
+  const now = kstParts(nowMs);
+  const totalRow = await env.DB.prepare("SELECT COUNT(*) AS c FROM push_subscriptions").first();
+  const total = Number(totalRow && totalRow.c ? totalRow.c : 0);
+  const dueRes = await env.DB.prepare(
+    "SELECT endpoint, p256dh, auth, notify_time, last_sent_date FROM push_subscriptions " +
+      "WHERE notify_time = ? AND (last_sent_date IS NULL OR last_sent_date != ?)"
+  )
+    .bind(now.bucket, now.date)
+    .all();
+  const due = dueRes.results || [];
+
+  const result = {
+    date: now.date,
+    bucket: now.bucket,
+    total,
+    due: due.length,
+    sent: 0,
+    removed: 0,
+    failed: 0,
+    quoteKey: null,
+    reason: null,
+  };
+  if (!due.length) return result;
+
+  const pick = await resolveDailyPick(env, now.date, { persist: true });
+  const payloadObj = buildDailyPushPayload(pick, now.date);
+  const payload = encodeUtf8(JSON.stringify(payloadObj));
   const keys = await getVapidKeys(env);
-  const payload = buildDailyPushPayload();
+  result.quoteKey = pick.quoteKey;
+  result.reason = pick.reason;
 
-  let sent = 0;
-  let removed = 0;
-  let failed = 0;
-
-  for (const sub of subs) {
+  for (const sub of due) {
     try {
       const status = await sendWebPush(sub, payload, keys);
       if (status === 404 || status === 410) {
         await env.DB.prepare("DELETE FROM push_subscriptions WHERE endpoint = ?")
           .bind(sub.endpoint)
           .run();
-        removed++;
+        result.removed++;
       } else if (status >= 200 && status < 300) {
-        sent++;
+        await recordPushSent(env, sub.endpoint, now.date, pick, { isTest: false });
+        result.sent++;
       } else {
-        failed++;
+        result.failed++;
       }
     } catch (err) {
       console.log("push failed", sub.endpoint, err && err.message);
-      failed++;
+      result.failed++;
     }
   }
 
-  console.log("daily push", JSON.stringify({ total: subs.length, sent, removed, failed }));
-  return { total: subs.length, sent, removed, failed };
+  console.log("daily push", JSON.stringify(result));
+  return result;
 }
 
 // ---------- 라우터 ----------
@@ -424,7 +875,7 @@ async function handleRequest(request, env) {
       ok: true,
       service: SERVICE,
       health: "/api/health",
-      pushCron: `${PUSH_CRON_UTC} UTC (${PUSH_TIME_KST} KST)`,
+      pushCron: `${PUSH_CRON_UTC} UTC (15분마다 · 사람별 notify_time KST)`,
     });
   }
 
@@ -433,12 +884,23 @@ async function handleRequest(request, env) {
     let members = 0;
     let entries = 0;
     let pushSubscriptions = 0;
+    let unshownEntriesCount = 0;
+    let exhausted = false;
     try {
+      await ensurePushSchema(env);
       members = Number((await env.DB.prepare("SELECT COUNT(*) AS c FROM members").first()).c || 0);
       entries = Number((await env.DB.prepare("SELECT COUNT(*) AS c FROM entries").first()).c || 0);
       pushSubscriptions = Number(
         (await env.DB.prepare("SELECT COUNT(*) AS c FROM push_subscriptions").first()).c || 0
       );
+      unshownEntriesCount = Number(
+        (
+          await env.DB.prepare(
+            "SELECT COUNT(*) AS c FROM entries WHERE id NOT IN (SELECT entry_id FROM push_log WHERE is_test = 0 AND entry_id IS NOT NULL)"
+          ).first()
+        ).c || 0
+      );
+      exhausted = unshownEntriesCount === 0;
     } catch (err) {
       dbOk = false;
     }
@@ -451,7 +913,11 @@ async function handleRequest(request, env) {
       entries,
       pushSubscriptions,
       pushCronUtc: PUSH_CRON_UTC,
-      pushTimeKst: "06:00",
+      pushMode: PUSH_MODE,
+      defaultNotifyTime: DEFAULT_NOTIFY_TIME,
+      totalEntriesCount: entries,
+      unshownEntriesCount,
+      exhausted,
     });
   }
 
@@ -583,7 +1049,14 @@ async function handleRequest(request, env) {
 
   if (method === "GET" && path === "/api/push/public-key") {
     const keys = await getVapidKeys(env);
-    return json({ ok: true, publicKey: keys.publicKey, pushTimeKst: "06:00" });
+    return json({
+      ok: true,
+      publicKey: keys.publicKey,
+      pushCronUtc: PUSH_CRON_UTC,
+      pushMode: PUSH_MODE,
+      defaultNotifyTime: DEFAULT_NOTIFY_TIME,
+      pushTimeKst: DEFAULT_NOTIFY_TIME,
+    });
   }
 
   if (method === "POST" && path === "/api/push/subscribe") {
@@ -604,15 +1077,164 @@ async function handleRequest(request, env) {
     const userKey =
       String(body.userKey || request.headers.get("X-User") || "anon").trim().slice(0, 80) || "anon";
 
-    await env.DB.prepare(
-      "INSERT INTO push_subscriptions (endpoint, p256dh, auth, user_key, created_at) VALUES (?, ?, ?, ?, ?) " +
-        "ON CONFLICT(endpoint) DO UPDATE SET p256dh = excluded.p256dh, auth = excluded.auth, user_key = excluded.user_key"
+    await ensurePushSchema(env);
+    const rawTime = body.notifyTime;
+    const hasTime = rawTime != null && String(rawTime).trim() !== "";
+    const normalizedTime = hasTime ? normalizeNotifyTime(rawTime) : null;
+    if (hasTime && !normalizedTime) {
+      return json({ ok: false, error: "알림 시간은 HH:MM 형식이어야 해요." }, 400);
+    }
+    const existing = await env.DB.prepare(
+      "SELECT notify_time, author_id FROM push_subscriptions WHERE endpoint = ?"
     )
-      .bind(endpoint, p256dh, auth, userKey, new Date().toISOString())
+      .bind(endpoint)
+      .first();
+    const notifyTime = normalizedTime || (existing && existing.notify_time) || DEFAULT_NOTIFY_TIME;
+    const rawAuthor = body.authorId == null ? "" : String(body.authorId).trim().slice(0, 40);
+    const authorId = rawAuthor || (existing && existing.author_id) || "anon";
+
+    await env.DB.prepare(
+      "INSERT INTO push_subscriptions (endpoint, p256dh, auth, user_key, created_at, notify_time, author_id) VALUES (?, ?, ?, ?, ?, ?, ?) " +
+        "ON CONFLICT(endpoint) DO UPDATE SET p256dh = excluded.p256dh, auth = excluded.auth, user_key = excluded.user_key, notify_time = excluded.notify_time, author_id = excluded.author_id"
+    )
+      .bind(endpoint, p256dh, auth, userKey, new Date().toISOString(), notifyTime, authorId)
       .run();
 
     const count = await env.DB.prepare("SELECT COUNT(*) AS c FROM push_subscriptions").first();
-    return json({ ok: true, count: Number(count && count.c ? count.c : 0) });
+    return json({ ok: true, count: Number(count && count.c ? count.c : 0), notifyTime });
+  }
+
+  if (method === "POST" && path === "/api/push/settings") {
+    const body = await safeJson(request);
+    const endpoint = String(
+      body.endpoint || (body.subscription && body.subscription.endpoint) || ""
+    ).trim();
+    if (!endpoint) return json({ ok: false, error: "missing endpoint" }, 400);
+
+    const notifyTime = normalizeNotifyTime(body.notifyTime);
+    if (!notifyTime) return json({ ok: false, error: "알림 시간은 HH:MM 형식이어야 해요." }, 400);
+
+    await ensurePushSchema(env);
+    const existing = await env.DB.prepare("SELECT endpoint FROM push_subscriptions WHERE endpoint = ?")
+      .bind(endpoint)
+      .first();
+    if (!existing) {
+      return json({ ok: false, error: "알림 구독을 찾을 수 없어요. 알림을 먼저 켜 주세요." }, 404);
+    }
+
+    await env.DB.prepare("UPDATE push_subscriptions SET notify_time = ? WHERE endpoint = ?")
+      .bind(notifyTime, endpoint)
+      .run();
+    if (body.authorId != null && String(body.authorId).trim()) {
+      await env.DB.prepare("UPDATE push_subscriptions SET author_id = ? WHERE endpoint = ?")
+        .bind(String(body.authorId).trim().slice(0, 40), endpoint)
+        .run();
+    }
+    return json({ ok: true, notifyTime });
+  }
+
+  if (method === "GET" && path === "/api/push/preview") {
+    await ensurePushSchema(env);
+    const todayKst = kstParts().date;
+    const dateParam = String(url.searchParams.get("date") || "").trim();
+    const dateKst = /^\d{4}-\d{2}-\d{2}$/.test(dateParam) ? dateParam : todayKst;
+    const endpoint = String(url.searchParams.get("endpoint") || "").trim();
+
+    let subscribed = false;
+    let notifyTime = null;
+    if (endpoint) {
+      const subRow = await env.DB.prepare(
+        "SELECT notify_time FROM push_subscriptions WHERE endpoint = ?"
+      )
+        .bind(endpoint)
+        .first();
+      if (subRow) {
+        subscribed = true;
+        notifyTime = subRow.notify_time || DEFAULT_NOTIFY_TIME;
+      }
+    }
+
+    const pick = await resolveDailyPick(env, dateKst, { persist: false });
+    const counts = await entryCounts(env);
+    const dateInfo = formatKstDate(dateKst);
+    const payload = buildDailyPushPayload(pick, dateKst);
+
+    return json({
+      ok: true,
+      date: dateKst,
+      dateLabel: dateInfo.monthDay,
+      dateFull: dateInfo.full,
+      weekday: dateInfo.weekday,
+      title: payload.title,
+      body: payload.body,
+      footer: pick.exhausted ? EXHAUSTED_FOOTER : "",
+      exhausted: counts.exhausted,
+      pickExhausted: !!pick.exhausted,
+      reason: pick.reason,
+      kind: pick.kind,
+      quoteKey: pick.quoteKey,
+      entryId: pick.entryId == null ? null : Number(pick.entryId),
+      entry:
+        pick.kind === "user"
+          ? {
+              id: pick.entryId,
+              authorId: pick.authorId,
+              authorTag: pick.authorTag,
+              titleKo: pick.titleKo,
+              subText: pick.subText,
+              createdAt: pick.createdAt,
+            }
+          : null,
+      totalEntriesCount: counts.totalEntriesCount,
+      unshownEntriesCount: counts.unshownEntriesCount,
+      shownEntriesCount: counts.shownEntriesCount,
+      subscribed,
+      notifyTime: notifyTime || undefined,
+    });
+  }
+
+  if (method === "POST" && path === "/api/push/test") {
+    const body = await safeJson(request);
+    const endpoint = String(
+      body.endpoint || (body.subscription && body.subscription.endpoint) || ""
+    ).trim();
+    if (!endpoint) return json({ ok: false, error: "missing endpoint" }, 400);
+
+    await ensurePushSchema(env);
+    const sub = await env.DB.prepare(
+      "SELECT endpoint, p256dh, auth FROM push_subscriptions WHERE endpoint = ?"
+    )
+      .bind(endpoint)
+      .first();
+    if (!sub) {
+      return json({ ok: false, error: "알림 구독을 찾을 수 없어요. 알림을 먼저 켜 주세요." }, 404);
+    }
+
+    const todayKst = kstParts().date;
+    const pick = await resolveDailyPick(env, todayKst, { persist: false });
+    const payloadObj = buildDailyPushPayload(pick, todayKst);
+    const keys = await getVapidKeys(env);
+
+    let status = 0;
+    try {
+      status = await sendWebPush(sub, encodeUtf8(JSON.stringify(payloadObj)), keys);
+    } catch (err) {
+      console.log("test push failed", err && err.message);
+      return json({ ok: false, error: "테스트 알림을 보내지 못했어요." }, 502);
+    }
+    if (status === 404 || status === 410) {
+      await env.DB.prepare("DELETE FROM push_subscriptions WHERE endpoint = ?").bind(endpoint).run();
+      return json(
+        { ok: false, error: "이 기기의 알림 구독이 만료됐어요. 알림을 다시 켜 주세요." },
+        410
+      );
+    }
+    if (!(status >= 200 && status < 300)) {
+      return json({ ok: false, error: `알림 서버가 응답하지 않아요 (${status})` }, 502);
+    }
+
+    await recordPushSent(env, endpoint, todayKst, pick, { isTest: true });
+    return json({ ok: true, sent: true, status, preview: payloadObj });
   }
 
   if (method === "POST" && path === "/api/push/unsubscribe") {
@@ -641,8 +1263,10 @@ export default {
   },
 
   async scheduled(controller, env, ctx) {
-    // Cron: 0 21 * * * UTC = 매일 06:00 KST
-    ctx.waitUntil(runDailyPush(env));
+    // Cron: 매시 00·15·30·45분 UTC → 구독자별 notify_time(KST) 칸에 발송
+    const nowMs =
+      controller && typeof controller.scheduledTime === "number" ? controller.scheduledTime : Date.now();
+    ctx.waitUntil(runDailyPush(env, nowMs));
   },
 };
 
@@ -656,4 +1280,21 @@ export const __internal = {
   buildDailyPushPayload,
   b64urlToBytes,
   bytesToB64url,
+  kstParts,
+  formatKstDate,
+  normalizeNotifyTime,
+  selectNextPick,
+  resolveDailyPick,
+  entryCounts,
+  loadPickContext,
+  recordPushSent,
+  ensurePushSchema,
+  resetSchemaCache: () => {
+    __schemaReady = false;
+  },
+  BUILTIN_QUOTES,
+  EXHAUSTED_FOOTER,
+  DEFAULT_NOTIFY_TIME,
+  PUSH_CRON_UTC,
+  PUSH_MODE,
 };
