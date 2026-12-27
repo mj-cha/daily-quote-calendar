@@ -1323,6 +1323,18 @@
   </div>
 </section>
 
+<!-- Install Guide Drawer -->
+<section class="drawer" id="installDrawer" aria-label="앱 설치 안내">
+  <div class="drawer-head">
+    <span class="drawer-title">📲 앱으로 설치하기</span>
+    <button class="pill-btn" data-close type="button">닫기</button>
+  </div>
+  <div class="drawer-body" style="padding-top:6px;">
+    <p id="installGuideText" style="margin:0 0 12px; font-size:14px; line-height:1.65; color:var(--ink);"></p>
+    <div class="share-note" style="margin-bottom:4px;">홈 화면이나 PC에 추가하면 앱처럼 바로 열리고, 매일 아침 푸시 알림도 받을 수 있어요.</div>
+  </div>
+</section>
+
 <!-- Crop Modal -->
 <div class="crop-overlay" id="cropOverlay" aria-label="사진 자르기">
   <div class="crop-card">
@@ -2757,8 +2769,6 @@ refreshState();
 // PWA Install button + guide
 (function setupInstall() {
   const btn = document.getElementById("installBtn");
-  const overlay = document.getElementById("installOverlay");
-  const closeBtn = document.getElementById("installCloseBtn");
   const guideText = document.getElementById("installGuideText");
   if (!btn) return;
 
@@ -2781,18 +2791,19 @@ refreshState();
   });
 
   function openGuide() {
-    if (!overlay || !guideText) return;
-    const ua = navigator.userAgent || "";
-    const isIos = /iPhone|iPad|iPod/i.test(ua);
-    const isAndroid = /Android/i.test(ua);
-    if (isIos) {
-      guideText.textContent = "iPhone/iPad Safari 하단의 공유 버튼(↑)을 누른 뒤 \"홈 화면에 추가\"를 선택해 주세요.";
-    } else if (isAndroid) {
-      guideText.textContent = "Chrome 우측 상단 메뉴(⋮)에서 \"앱 설치\" 또는 \"홈 화면에 추가\"를 눌러 주세요.";
-    } else {
-      guideText.textContent = "브라우저 주소창 오른쪽의 설치 아이콘(⊕) 또는 메뉴에서 \"명언일력 설치\"를 선택해 주세요.";
+    if (guideText) {
+      const ua = navigator.userAgent || "";
+      const isIos = /iPhone|iPad|iPod/i.test(ua);
+      const isAndroid = /Android/i.test(ua);
+      if (isIos) {
+        guideText.textContent = "iPhone/iPad Safari 하단의 공유 버튼(↑)을 누른 뒤 \"홈 화면에 추가\"를 선택해 주세요.";
+      } else if (isAndroid) {
+        guideText.textContent = "Chrome 우측 상단 메뉴(⋮)에서 \"앱 설치\" 또는 \"홈 화면에 추가\"를 눌러 주세요.";
+      } else {
+        guideText.textContent = "브라우저 주소창 오른쪽의 설치 아이콘(⊕) 또는 메뉴에서 \"명언일력 설치\"를 선택해 주세요.";
+      }
     }
-    overlay.classList.add("open");
+    openDrawer("installDrawer");
   }
 
   btn.addEventListener("click", async () => {
@@ -2804,22 +2815,8 @@ refreshState();
       openGuide();
     }
   });
-
-  if (closeBtn && overlay) {
-    closeBtn.addEventListener("click", () => overlay.classList.remove("open"));
-    overlay.addEventListener("click", (e) => { if (e.target === overlay) overlay.classList.remove("open"); });
-  }
 })();
 </script>
-<div class="overlay" id="installOverlay" role="dialog" aria-modal="true" aria-label="앱 설치 안내">
-  <div class="drawer" style="max-width:380px;">
-    <div class="drawer-head">
-      <div class="drawer-title">📲 앱으로 설치하기</div>
-      <button class="pill-btn" id="installCloseBtn" type="button">닫기</button>
-    </div>
-    <p id="installGuideText" style="margin:6px 0 4px; font-size:14px; line-height:1.6; color:var(--ink-soft);"></p>
-  </div>
-</div>
 <audio id="bgmAudio" src="bgm.mp3" loop preload="auto"></audio>
 <button class="fab-bgm" id="bgmBtn" type="button" aria-label="배경음악 켜기" aria-pressed="false">♪</button>
 </body>
