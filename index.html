@@ -2199,6 +2199,61 @@ if ("serviceWorker" in navigator) {
   });
 }
 
+// Touch swipe navigation on #sheet
+(function setupSwipe() {
+  const el = document.getElementById("sheet");
+  if (!el) return;
+  let startX = 0, startY = 0, dx = 0, tracking = false, horizontal = null;
+
+  el.addEventListener("touchstart", (e) => {
+    if (e.touches.length !== 1) return;
+    if (e.target.closest("button, a, input, textarea, select")) return;
+    startX = e.touches[0].clientX;
+    startY = e.touches[0].clientY;
+    dx = 0;
+    tracking = true;
+    horizontal = null;
+    el.style.transition = "none";
+  }, { passive: true });
+
+  el.addEventListener("touchmove", (e) => {
+    if (!tracking || e.touches.length !== 1) return;
+    const curX = e.touches[0].clientX;
+    const curY = e.touches[0].clientY;
+    const diffX = curX - startX;
+    const diffY = curY - startY;
+    if (horizontal === null && (Math.abs(diffX) > 10 || Math.abs(diffY) > 10)) {
+      horizontal = Math.abs(diffX) > Math.abs(diffY);
+    }
+    if (horizontal) {
+      dx = diffX;
+      const damp = Math.max(-90, Math.min(90, dx * 0.65));
+      el.style.transform = `translateX(${damp}px) rotate(${damp * 0.025}deg)`;
+    }
+  }, { passive: true });
+
+  function finishSwipe() {
+    if (!tracking) return;
+    tracking = false;
+    el.style.transition = "transform 0.18s ease";
+    el.style.transform = "";
+    const cards = filteredCards();
+    if (horizontal && cards.length > 1 && Math.abs(dx) >= 48) {
+      if (dx < 0) {
+        currentIndex = (currentIndex + 1) % cards.length;
+      } else {
+        currentIndex = (currentIndex - 1 + cards.length) % cards.length;
+      }
+      renderSheet(true);
+    }
+    dx = 0;
+    horizontal = null;
+  }
+
+  el.addEventListener("touchend", finishSwipe, { passive: true });
+  el.addEventListener("touchcancel", finishSwipe, { passive: true });
+})();
+
 renderFilters();
 renderSheet(false);
 refreshState();
