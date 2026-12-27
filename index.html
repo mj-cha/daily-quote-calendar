@@ -130,14 +130,14 @@
   }
 
   .pill-btn {
-    min-height: 44px;
-    padding: 0 13px;
+    min-height: 30px;
+    padding: 0 11px;
     border-radius: 999px;
     border: 1px solid var(--btn-border);
     background: var(--btn-bg);
     color: var(--ink);
     font-family: inherit;
-    font-size: 13px;
+    font-size: 12px;
     font-weight: 600;
     cursor: pointer;
     display: inline-flex;
@@ -165,8 +165,8 @@
 
   @media (max-width: 460px) {
     .brand { flex: 1 1 100%; }
-    .top-actions { flex: 1 1 100%; }
-    .top-actions .pill-btn { flex: 1 1 0; padding: 0 8px; }
+    .top-actions { flex: 1 1 100%; justify-content: flex-start; gap: 5px; }
+    .top-actions .pill-btn { flex: 0 0 auto; padding: 0 11px; }
   }
 
   /* Filter strip */
@@ -1121,9 +1121,8 @@
       <button class="install-mini-btn" id="installBtn" type="button" title="홈 화면이나 PC에 앱으로 설치">↓ 앱 설치</button>
     </div>
     <div class="top-actions">
-      <button class="pill-btn" id="membersBtn" type="button">멤버</button>
       <button class="pill-btn" id="listBtn" type="button">목록</button>
-      <button class="pill-btn" id="pushBtn" type="button" title="사람별 알림 시간 설정">🔔 알림</button>
+      <button class="pill-btn" id="pushBtn" type="button" title="알림 시간 설정">🔔 알림</button>
       <button class="pill-btn add-btn" id="addBtn" type="button">+ 올리기</button>
     </div>
   </div>
@@ -1210,8 +1209,8 @@
     </div>
 
     <div>
-      <label class="field-label" for="authorSelect">추천한 사람</label>
-      <select class="select" id="authorSelect"></select>
+      <label class="field-label" for="authorInput">추천한 사람</label>
+      <input class="input" id="authorInput" type="text" maxlength="16" placeholder="예: MJ, 지민, 익명 (선택)">
     </div>
 
     <div>
@@ -1251,20 +1250,6 @@
     </div>
 
     <button class="ctrl-btn primary" id="submitEntryBtn" type="button">일력에 함께 올리기</button>
-  </div>
-</section>
-
-<!-- Members Drawer -->
-<section class="drawer" id="membersDrawer" aria-label="함께 쓰는 사람들">
-  <div class="drawer-head">
-    <span class="drawer-title">함께 쓰는 사람들</span>
-    <button class="pill-btn" data-close type="button">닫기</button>
-  </div>
-  <div class="drawer-body">
-    <div class="share-note">
-      각자 원하는 이름과 태그로 자유롭게 바꿀 수 있어요. 이 주소를 그대로 보내면 친구도 같은 일력에 함께 올릴 수 있어요.
-    </div>
-    <div id="membersList" style="display:flex;flex-direction:column;gap:8px;"></div>
   </div>
 </section>
 
@@ -1522,8 +1507,7 @@ function renderFilters() {
   const items = [
     { id: "all", label: "전체" },
     { id: "quote", label: "명언" },
-    { id: "health", label: "건강" },
-    ...state.members.map(m => ({ id: m.id, label: m.tag }))
+    { id: "health", label: "건강" }
   ];
   for (const it of items) {
     const b = document.createElement("button");
@@ -1593,13 +1577,13 @@ function renderSheet(animate = false) {
       const m = memberById(c.authorId);
       badge.textContent = `건강 · ${m.tag}`;
       badge.className = "tag-pill-top health";
-      ownerTag.textContent = `${m.tag} 추천 · ${m.name}`;
+      ownerTag.textContent = m.name && m.name !== m.tag ? `${m.tag} 추천 · ${m.name}` : `${m.tag} 추천`;
       stubLabel.textContent = "몸과 마음을 챙기는 한 줄";
     } else {
       const m = memberById(c.authorId);
       badge.textContent = `${m.tag} 추천`;
       badge.className = "tag-pill-top shared";
-      ownerTag.textContent = `${m.tag} 추천 · ${m.name}`;
+      ownerTag.textContent = m.name && m.name !== m.tag ? `${m.tag} 추천 · ${m.name}` : `${m.tag} 추천`;
       stubLabel.textContent = "우리가 나눈 좋은 문장";
     }
 
@@ -1677,17 +1661,28 @@ function renderSheet(animate = false) {
   }
 }
 
-function renderAuthorSelect() {
-  const sel = document.getElementById("authorSelect");
-  const saved = sessionStorage.getItem("lastAuthorId") || "mj";
-  sel.textContent = "";
-  for (const m of state.members) {
-    const opt = document.createElement("option");
-    opt.value = m.id;
-    opt.textContent = `${m.name} (${m.tag})`;
-    if (m.id === saved) opt.selected = true;
-    sel.appendChild(opt);
+function renderAuthorInput(prefill) {
+  const el = document.getElementById("authorInput");
+  if (!el) return;
+  if (typeof prefill === "string") {
+    el.value = prefill;
+    return;
   }
+  try {
+    el.value = localStorage.getItem("dq_author_name") || sessionStorage.getItem("lastAuthorName") || "";
+  } catch (_) {
+    el.value = "";
+  }
+}
+
+function resolveAuthorId(rawName) {
+  const cleaned = String(rawName || "").trim().slice(0, 16);
+  if (!cleaned) return "익명";
+  const lower = cleaned.toLowerCase();
+  const matched = state.members.find(
+    m => String(m.id).toLowerCase() === lower || String(m.tag).toLowerCase() === lower || String(m.name).toLowerCase() === lower
+  );
+  return matched ? matched.id : cleaned;
 }
 
 function renderArtPicker() {
@@ -2013,7 +2008,7 @@ document.getElementById("addBtn").addEventListener("click", () => {
   document.getElementById("uploadPreview").style.display = "none";
   document.getElementById("uploadStatus").textContent = "";
   selectedArt = "art-asong-morning.jpg";
-  renderAuthorSelect();
+  renderAuthorInput();
   renderArtPicker();
   setKindUI("quote");
   openDrawer("addDrawer");
@@ -2027,8 +2022,8 @@ document.getElementById("editBtn").addEventListener("click", (e) => {
   editingEntryId = c.dbId;
   document.getElementById("addDrawerTitle").textContent = "올린 글 수정하기";
   document.getElementById("submitEntryBtn").textContent = "수정 내용 저장";
-  renderAuthorSelect();
-  document.getElementById("authorSelect").value = c.authorId || "mj";
+  const cm = memberById(c.authorId);
+  renderAuthorInput(cm && cm.tag ? cm.tag : (c.authorId || ""));
   setKindUI(c.kind === "health" ? "health" : "quote");
   document.getElementById("titleInput").value = c.titleKo || "";
   document.getElementById("subInput").value = c.subText || "";
@@ -2050,11 +2045,6 @@ document.getElementById("editBtn").addEventListener("click", (e) => {
   openDrawer("addDrawer");
 });
 
-document.getElementById("membersBtn").addEventListener("click", () => {
-  renderMembersDrawer();
-  openDrawer("membersDrawer");
-});
-
 document.getElementById("listBtn").addEventListener("click", () => {
   renderListDrawer();
   openDrawer("listDrawer");
@@ -2067,9 +2057,14 @@ document.getElementById("kindQuoteBtn").addEventListener("click", () => setKindU
 document.getElementById("kindHealthBtn").addEventListener("click", () => setKindUI("health"));
 
 document.getElementById("submitEntryBtn").addEventListener("click", async () => {
-  const authorId = document.getElementById("authorSelect").value || "mj";
-  sessionStorage.setItem("lastAuthorId", authorId);
-  try { localStorage.setItem("dq_author_id", authorId); } catch (_) {}
+  const rawAuthorName = (document.getElementById("authorInput")?.value || "").trim().slice(0, 16);
+  const authorId = resolveAuthorId(rawAuthorName);
+  try {
+    sessionStorage.setItem("lastAuthorName", rawAuthorName);
+    sessionStorage.setItem("lastAuthorId", authorId);
+    if (rawAuthorName) localStorage.setItem("dq_author_name", rawAuthorName);
+    localStorage.setItem("dq_author_id", authorId);
+  } catch (_) {}
   const titleKo = document.getElementById("titleInput").value.trim();
   const subText = document.getElementById("subInput").value.trim();
   const lines = document.getElementById("linesInput").value.split("\n").map(s => s.trim()).filter(Boolean);
