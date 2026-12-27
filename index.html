@@ -1092,6 +1092,24 @@
     0%, 100% { box-shadow: 0 4px 14px rgba(80, 56, 48, 0.14); }
     50% { box-shadow: 0 4px 18px rgba(200, 109, 108, 0.34); }
   }
+  /* Subtle top install button */
+  .install-mini-btn {
+    margin-left: 4px;
+    padding: 3px 8px;
+    font-family: "Pretendard", -apple-system, sans-serif;
+    font-size: 11px;
+    font-weight: 600;
+    color: var(--ink-soft);
+    background: var(--btn-bg);
+    border: 1px solid var(--btn-border);
+    border-radius: 999px;
+    cursor: pointer;
+    white-space: nowrap;
+    line-height: 1.3;
+    transition: opacity 0.15s ease, transform 0.15s ease;
+  }
+  .install-mini-btn:active { transform: scale(0.95); opacity: 0.8; }
+  .install-mini-btn.hidden { display: none; }
 </style>
 </head>
 <body>
@@ -1100,6 +1118,7 @@
     <div class="brand">
       <span class="brand-dot"></span>
       <span>우리들의 다정한 명언일력</span>
+      <button class="install-mini-btn" id="installBtn" type="button" title="홈 화면이나 PC에 앱으로 설치">↓ 앱 설치</button>
     </div>
     <div class="top-actions">
       <button class="pill-btn" id="membersBtn" type="button">멤버</button>
@@ -1576,26 +1595,13 @@ function renderSheet(animate = false) {
     dayNum.className = "day-num";
     weekday.className = "weekday";
 
-    if (currentIndex === 0 && activeFilter === "all") {
-      dayNum.textContent = String(today.getDate());
-      monthYear.textContent = `${today.getFullYear()}년 ${today.getMonth() + 1}월`;
-      weekday.textContent = WEEKDAYS[today.getDay()];
-      if (today.getDay() === 0) { dayNum.classList.add("sun"); weekday.classList.add("sun"); }
-      if (today.getDay() === 6) { dayNum.classList.add("sat"); weekday.classList.add("sat"); }
-    } else if (c.key === "t28-escape") {
-      dayNum.textContent = "19";
-      monthYear.textContent = "5월";
-      weekday.textContent = "참고 예시";
-    } else if (c.createdAt) {
-      const parts = c.createdAt.split("-");
-      dayNum.textContent = parts[2] ? String(Number(parts[2])) : String(currentIndex + 1);
-      monthYear.textContent = parts.length >= 2 ? `${parts[0]}년 ${Number(parts[1])}월` : "함께 올린 글";
-      weekday.textContent = "공유된 카드";
-    } else {
-      dayNum.textContent = String(currentIndex + 1).padStart(2, "0");
-      monthYear.textContent = "일력 모음";
-      weekday.textContent = `${cards.length}장 중`;
-    }
+    // Always display today's real date; changes only when the next day arrives
+    const nowDate = new Date();
+    dayNum.textContent = String(nowDate.getDate());
+    monthYear.textContent = `${nowDate.getFullYear()}년 ${nowDate.getMonth() + 1}월`;
+    weekday.textContent = WEEKDAYS[nowDate.getDay()];
+    if (nowDate.getDay() === 0) { dayNum.classList.add("sun"); weekday.classList.add("sun"); }
+    if (nowDate.getDay() === 6) { dayNum.classList.add("sat"); weekday.classList.add("sat"); }
 
     document.getElementById("quoteKo").textContent = c.titleKo;
 
@@ -2748,7 +2754,72 @@ refreshState();
     updateBtn(false);
   }
 })();
+// PWA Install button + guide
+(function setupInstall() {
+  const btn = document.getElementById("installBtn");
+  const overlay = document.getElementById("installOverlay");
+  const closeBtn = document.getElementById("installCloseBtn");
+  const guideText = document.getElementById("installGuideText");
+  if (!btn) return;
+
+  const isStandalone = window.matchMedia("(display-mode: standalone)").matches || window.navigator.standalone === true;
+  if (isStandalone) {
+    btn.classList.add("hidden");
+    return;
+  }
+
+  let deferredPrompt = null;
+  window.addEventListener("beforeinstallprompt", (e) => {
+    e.preventDefault();
+    deferredPrompt = e;
+    btn.classList.remove("hidden");
+  });
+  window.addEventListener("appinstalled", () => {
+    deferredPrompt = null;
+    btn.classList.add("hidden");
+    showToast("앱이 설치됐어요!");
+  });
+
+  function openGuide() {
+    if (!overlay || !guideText) return;
+    const ua = navigator.userAgent || "";
+    const isIos = /iPhone|iPad|iPod/i.test(ua);
+    const isAndroid = /Android/i.test(ua);
+    if (isIos) {
+      guideText.textContent = "iPhone/iPad Safari 하단의 공유 버튼(↑)을 누른 뒤 \"홈 화면에 추가\"를 선택해 주세요.";
+    } else if (isAndroid) {
+      guideText.textContent = "Chrome 우측 상단 메뉴(⋮)에서 \"앱 설치\" 또는 \"홈 화면에 추가\"를 눌러 주세요.";
+    } else {
+      guideText.textContent = "브라우저 주소창 오른쪽의 설치 아이콘(⊕) 또는 메뉴에서 \"명언일력 설치\"를 선택해 주세요.";
+    }
+    overlay.classList.add("open");
+  }
+
+  btn.addEventListener("click", async () => {
+    if (deferredPrompt) {
+      deferredPrompt.prompt();
+      try { await deferredPrompt.userChoice; } catch (_) {}
+      deferredPrompt = null;
+    } else {
+      openGuide();
+    }
+  });
+
+  if (closeBtn && overlay) {
+    closeBtn.addEventListener("click", () => overlay.classList.remove("open"));
+    overlay.addEventListener("click", (e) => { if (e.target === overlay) overlay.classList.remove("open"); });
+  }
+})();
 </script>
+<div class="overlay" id="installOverlay" role="dialog" aria-modal="true" aria-label="앱 설치 안내">
+  <div class="drawer" style="max-width:380px;">
+    <div class="drawer-head">
+      <div class="drawer-title">📲 앱으로 설치하기</div>
+      <button class="pill-btn" id="installCloseBtn" type="button">닫기</button>
+    </div>
+    <p id="installGuideText" style="margin:6px 0 4px; font-size:14px; line-height:1.6; color:var(--ink-soft);"></p>
+  </div>
+</div>
 <audio id="bgmAudio" src="bgm.mp3" loop preload="auto"></audio>
 <button class="fab-bgm" id="bgmBtn" type="button" aria-label="배경음악 켜기" aria-pressed="false">♪</button>
 </body>
